@@ -21,7 +21,7 @@ Checked December 2026. These bind anyone who registers a Spotify app and uses it
 | Policy I.1.2 and Terms V.8 | Delete the user's Spotify personal data within 5 days of disconnection |
 | Development mode, since 2026 | The owner needs Premium, one client ID per developer, at most **5 listed users**. A public release needs Spotify to approve extended access |
 
-**Default until Shiva decides otherwise:** detect Spotify through Android MediaSession, exactly like YouTube Music (`android-media-integration`). That data comes from Android, not from Spotify's platform. Keep App Remote as an optional, separate extra that is off by default. Tag every stored play with its `source`, and never write SDK-sourced metadata or artwork to Room or to an export.
+**Decided by Shiva, 28 December 2026:** detect and record Spotify songs through Android MediaSession, exactly like YouTube Music (`android-media-integration`). That data comes from Android, not from Spotify's platform. App Remote is an extra for live use, such as the now-playing card and playback controls while recording. It is off until the user connects it, sits behind its own interface, and the app works fully without it. Shipping it next to YouTube Music support still carries some risk under Policy III.5, so check the current policy before a public release. Tag every stored play with its `source`, and never write SDK-sourced metadata or artwork to Room or to an export.
 
 If a request would break a rule above, say so and offer the MediaSession route. Don't quietly implement it.
 

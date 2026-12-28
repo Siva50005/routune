@@ -65,7 +65,7 @@ A throwaway project, which isn't part of this repository, compiled every Kotlin 
 
 Kotlin 2.5.0 is out, but Hilt 2.61 fails to build with it. The build problems already found and solved are in `.claude/skills/android-kotlin-engineering/references/build-setup.md`.
 
-Spotify App Remote 0.8.0 is a file downloaded from Spotify's GitHub, not a Gradle dependency. It isn't in this repository, and is only needed if you choose to use it.
+Spotify App Remote 0.8.0 is a file downloaded from Spotify's GitHub, not a Gradle dependency. It isn't in this repository. Download it when work on the Spotify extra begins, and check its SHA-256 against the one in the `spotify-android-integration` skill.
 
 ## Your Windows PC
 
@@ -89,13 +89,20 @@ Use Android 12 or newer if you can: the glass blur needs it.
 1. **GitHub repository.** Choose or create one, so this work can be pushed.
 2. **Google Maps key.** In [Google Cloud](https://console.cloud.google.com/), turn on billing and Maps SDK for Android, then create a key. Restrict it to that API and to the app's package name and SHA-1. Set a budget alert.
 3. **Put keys in `secrets.properties`,** in the project's root folder. Git ignores it. Start from `local.defaults.properties`. Don't paste keys into chat.
-4. **Decide how Spotify songs are detected.** See below.
+4. **Spotify set-up,** before work on the Spotify extra begins. See below.
 5. **Before release:** a signing key kept outside Git, and Play Console declarations for the location service and, for apps targeting Android 17, for precise location.
 
-### The Spotify decision
+### Spotify
 
-[Spotify's developer terms](https://developer.spotify.com/terms) don't allow an app to keep a database of Spotify content, and its [policy](https://developer.spotify.com/policy) restricts mixing it with other services and syncing its music to visuals. Saving songs from Spotify's SDK for a recap would conflict with that. New developer apps are also limited to 5 users.
+You chose on 28 December 2026 to add Spotify's SDK as an extra.
 
-The recommended route reads what is playing through Android's own MediaSession, for Spotify and YouTube Music alike. It needs the user to turn on notification access. This is a reading of the terms, not legal advice.
+- Android's MediaSession detects and saves songs, for Spotify and YouTube Music alike. The user turns on notification access for this.
+- Spotify's SDK adds live details and playback controls while the user is connected. Nothing from it is saved or used in a recap, because [Spotify's developer terms](https://developer.spotify.com/terms) don't allow keeping a database of its content.
+- Its [policy](https://developer.spotify.com/policy) also restricts mixing Spotify content with other services. Check this again before a public release. This is a reading of the terms, not legal advice.
 
-If you choose Spotify's SDK as well, you also need Spotify Premium and an app in the [Spotify dashboard](https://developer.spotify.com/dashboard), with the package name, SHA-1 and redirect address registered. Never put the client secret in the app.
+You will need:
+
+1. Spotify Premium on the account that owns the developer app.
+2. An app in the [Spotify dashboard](https://developer.spotify.com/dashboard), with the package name, the SHA-1 of each signing key and a redirect address.
+3. Up to 5 test users, added by e-mail. More than 5 needs Spotify's approval.
+4. `SPOTIFY_CLIENT_ID` and `SPOTIFY_REDIRECT_URI` in `secrets.properties`. Never put the client secret in the app.

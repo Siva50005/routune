@@ -33,7 +33,7 @@ Versions live in `gradle/libs.versions.toml` and nowhere else.
 - Room 3 (`androidx.room3`, not `androidx.room`), DataStore
 - Hilt
 - Play Services Location, Maps Compose
-- `android.media.session` for music; Spotify App Remote optional
+- `android.media.session` for music; Spotify App Remote as a live-only extra
 - `minSdk` 29, `targetSdk` 37, `compileSdk` 37.1, JDK 21 to run Gradle
 
 Library knowledge goes stale. Before using an API you aren't sure of, check the official docs. Any developer.android.com page is available as Markdown by adding `.md` to its address.
@@ -93,7 +93,7 @@ Don't promise or invent anything beyond this.
 - **Google Maps** attribution must stay visible, and tiles can't be stored.
 - **Android** may stop the service. Detect gaps and show them honestly.
 
-**Open decision, Shiva's to make:** how Spotify songs are detected. Until it is made, use MediaSession for both players and leave App Remote out.
+**Decided by Shiva, 28 December 2026:** MediaSession detects and records songs for both players. Spotify App Remote is added as an extra for live use only, off until the user connects it. Nothing obtained from it is saved, exported or shown in a recap, and the app works fully without it.
 
 ## Testing
 
