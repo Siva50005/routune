@@ -38,14 +38,14 @@ data class GlassTokens(
 
 val DarkGlass = GlassTokens(
     tint = Color(0x9E141829),
-    solidFallback = Color(0xEB171B2D),
+    solidFallback = Color(0xF7171B2D),
     borderTop = Color(0x3DFFFFFF),
     borderBottom = Color(0x0DFFFFFF),
     shadow = Color(0x99000000),
 )
 val LightGlass = GlassTokens(
     tint = Color(0xADFFFFFF),
-    solidFallback = Color(0xF2FBFAFF),
+    solidFallback = Color(0xFAFBFAFF),
     borderTop = Color(0xE6FFFFFF),
     borderBottom = Color(0x1F1B1B33),
     shadow = Color(0x33232346),

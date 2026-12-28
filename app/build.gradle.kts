@@ -18,7 +18,6 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The Secrets plugin does not fill unit-test manifests, so give them a dummy value.
         manifestPlaceholders["MAPS_API_KEY"] = "DEFAULT_API_KEY"
     }
@@ -37,8 +36,6 @@ android {
         }
     }
     testOptions { unitTests { isIncludeAndroidResources = true } }
-    // MigrationTestHelper reads the exported schemas as assets.
-    sourceSets { getByName("androidTest").assets.directories.add("$projectDir/schemas") }
     packaging { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
 }
 
@@ -94,7 +91,6 @@ dependencies {
 
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
-    testImplementation(libs.androidx.room3.testing)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.junit)

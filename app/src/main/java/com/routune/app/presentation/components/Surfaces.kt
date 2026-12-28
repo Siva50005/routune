@@ -192,7 +192,7 @@ private fun ButtonShell(
                 onClick()
             }
             .heightIn(min = 54.dp)
-            .padding(horizontal = Space.xl, vertical = Space.m),
+            .padding(horizontal = Space.l, vertical = Space.m),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {

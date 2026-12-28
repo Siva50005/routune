@@ -68,8 +68,9 @@ class LocationTrackingService : LifecycleService() {
         isForeground = true
         tracker.serviceStarted()
         lifecycleScope.launch {
-            // A null intent means Android ended the process and brought the service back.
-            if (intent == null) lifecycleActions.continueAfterRestart()
+            // Without an intent Android ended the process and brought the service back. With an action, a button
+            // on a notification that outlived the process did. Either way nothing was recorded in between.
+            if (intent?.action != null || intent == null) lifecycleActions.continueAfterRestart()
             launch { followJourney() }
             launch { keepNotificationCurrent() }
         }

@@ -1,0 +1,181 @@
+package com.routune.app.presentation
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.routune.app.R
+import com.routune.app.domain.model.JourneyStatus
+import com.routune.app.domain.model.ProviderCapability
+import com.routune.app.domain.model.ProviderId
+import com.routune.app.domain.model.ThemeMode
+import com.routune.app.domain.model.Totals
+import com.routune.app.domain.model.UserSettings
+import com.routune.app.domain.usecase.toLines
+import com.routune.app.location.GpsState
+import com.routune.app.presentation.activetrip.ActiveActions
+import com.routune.app.presentation.activetrip.ActiveJourneyScreen
+import com.routune.app.presentation.activetrip.ActiveRoute
+import com.routune.app.presentation.activetrip.ActiveUiState
+import com.routune.app.presentation.connections.Connections
+import com.routune.app.presentation.connections.ConnectionsScreen
+import com.routune.app.presentation.connections.LocationAccess
+import com.routune.app.presentation.connections.PlayerStatus
+import com.routune.app.presentation.connections.TroubleshootingScreen
+import com.routune.app.presentation.history.JourneysScreen
+import com.routune.app.presentation.history.JourneysUiState
+import com.routune.app.presentation.home.HomeScreen
+import com.routune.app.presentation.home.HomeUiState
+import com.routune.app.presentation.onboarding.OnboardingScreen
+import com.routune.app.presentation.settings.SettingsScreen
+import com.routune.app.presentation.settings.SettingsUiState
+import com.routune.app.presentation.wrap.Recap
+import com.routune.app.presentation.wrap.RecapActions
+import com.routune.app.presentation.wrap.RecapPhase
+import com.routune.app.presentation.wrap.RecapScreen
+import com.routune.app.presentation.wrap.RecapUiState
+import com.routune.app.testing.MINUTE
+import com.routune.app.testing.T0
+import com.routune.app.testing.journey
+import com.routune.app.testing.sampleDetails
+import com.routune.app.testing.toSummary
+import org.junit.Test
+import java.io.File
+
+/**
+ * Draws every main screen, which proves that each can be drawn, and keeps the pictures in build/reports/screens
+ * for a person to look at. Nothing is compared, so a design change doesn't fail here.
+ */
+class GalleryTest : ScreenTest() {
+    private val details = sampleDetails()
+    private val connections = Connections(
+        musicAccess = true,
+        players = mapOf(ProviderId.SPOTIFY to PlayerStatus.WORKING, ProviderId.YOUTUBE_MUSIC to PlayerStatus.LIMITED),
+        capabilities = mapOf(
+            ProviderId.YOUTUBE_MUSIC to ProviderCapability(ProviderId.YOUTUBE_MUSIC, T0, true, false, true, true),
+        ),
+        location = LocationAccess.PRECISE,
+    )
+
+    private fun capture(name: String, theme: ThemeMode = ThemeMode.DARK, content: @Composable () -> Unit) {
+        show(theme, content = content)
+        save(name)
+    }
+
+    private fun save(name: String) {
+        compose.waitForIdle()
+        val folder = File("build/reports/screens").apply { mkdirs() }
+        // A sheet has a window, and so a root, of its own.
+        val hasSheet = compose.onAllNodes(isDialog()).fetchSemanticsNodes().isNotEmpty()
+        compose.onNode(if (hasSheet) isDialog() else isRoot()).captureToImage().asAndroidBitmap()
+            .let { image -> File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+
+    @Composable
+    private fun Home() = HomeScreen(
+        HomeUiState(
+            isLoading = false, nowMs = T0, zoneId = "Asia/Kolkata", settings = UserSettings(displayName = "Asha"),
+            totals = Totals(12, 184_300.0, 21_600_000), recent = details.toSummary(), connections = connections,
+        ),
+        {}, {}, {}, {},
+    )
+
+    @Composable
+    private fun Active(status: JourneyStatus) = ActiveJourneyScreen(
+        ActiveUiState(
+            isLoading = false,
+            journey = journey(status = status, durationMs = 14 * MINUTE),
+            route = ActiveRoute(
+                details.points.take(100).toLines(), details.points.first().position, details.points[99].position,
+            ),
+            plays = details.plays.take(4).mapIndexed { i, it -> if (i == 3) it.copy(endedAtMs = null, isPlaying = true) else it },
+            gps = GpsState.GOOD,
+            connections = connections,
+        ),
+        { T0 + 14 * MINUTE }, ActiveActions(),
+    )
+
+    @Composable
+    private fun Explore(selected: Int? = null) = RecapScreen(
+        RecapUiState(isLoading = false, recap = Recap(details), selectedPlayId = selected?.let { details.plays[it].id }),
+        RecapPhase.EXPLORE, RecapActions(),
+    )
+
+    @Composable
+    private fun Journeys() = JourneysScreen(
+        JourneysUiState(
+            isLoading = false,
+            journeys = listOf(
+                details.toSummary(),
+                details.toSummary().let { it.copy(journey = it.journey.copy(id = "j2", title = "Coast road", isDemo = true)) },
+            ),
+        ),
+        {}, {}, { _, _ -> }, {},
+    )
+
+    @Composable
+    private fun Settings() = SettingsScreen(
+        SettingsUiState(UserSettings(displayName = "Asha"), connections, 4_300_000, canAddDemo = true), {}, {}, {}, {}, {}, {}, {},
+    )
+
+    @Test fun home() = capture("home") { Home() }
+    @Test fun homeLight() = capture("home-light", ThemeMode.LIGHT) { Home() }
+    @Test fun homeNew() = capture("home-new") {
+        HomeScreen(HomeUiState(isLoading = false, nowMs = T0, connections = Connections()), {}, {}, {}, {})
+    }
+    @Test fun homeInterrupted() = capture("home-interrupted") {
+        HomeScreen(
+            HomeUiState(isLoading = false, nowMs = T0, open = journey(status = JourneyStatus.INTERRUPTED), connections = connections),
+            {}, {}, {}, {},
+        )
+    }
+    @Test fun active() = capture("active") { Active(JourneyStatus.RECORDING) }
+    @Test fun activeLight() = capture("active-light", ThemeMode.LIGHT) { Active(JourneyStatus.PAUSED) }
+    @Test fun end() {
+        show { Active(JourneyStatus.RECORDING) }
+        compose.onNodeWithText(text(R.string.action_end)).performClick()
+        save("active-end")
+    }
+    @Test fun intro() {
+        compose.mainClock.autoAdvance = false
+        show(reduceMotion = false) {
+            RecapScreen(RecapUiState(isLoading = false, recap = Recap(details)), RecapPhase.INTRO, RecapActions())
+        }
+        compose.mainClock.advanceTimeBy(1_800)
+        save("recap-intro")
+    }
+    @Test fun reveal() {
+        compose.mainClock.autoAdvance = false
+        show(reduceMotion = false) {
+            RecapScreen(RecapUiState(isLoading = false, recap = Recap(details)), RecapPhase.REVEAL, RecapActions())
+        }
+        compose.mainClock.advanceTimeBy(6_000)
+        save("recap-reveal")
+    }
+    @Test fun explore() = capture("recap-explore") { Explore() }
+    @Test fun exploreSelected() = capture("recap-selected") { Explore(2) }
+    @Test fun exploreLight() = capture("recap-explore-light", ThemeMode.LIGHT) { Explore(1) }
+    @Test fun journeys() = capture("journeys") { Journeys() }
+    @Test fun journeysLight() = capture("journeys-light", ThemeMode.LIGHT) { Journeys() }
+    @Test fun journeysEmpty() = capture("journeys-empty") {
+        JourneysScreen(JourneysUiState(isLoading = false), {}, {}, { _, _ -> }, {})
+    }
+    @Test fun settings() = capture("settings") { Settings() }
+    @Test fun settingsLight() = capture("settings-light", ThemeMode.LIGHT) { Settings() }
+    @Test fun connections() = capture("connections") { ConnectionsScreen(connections, {}, {}, {}, {}, {}) }
+    @Test fun troubleshooting() = capture("troubleshooting") { TroubleshootingScreen(connections, {}, {}, {}) }
+    @Test fun onboarding() {
+        show { OnboardingScreen(Connections(notifications = false), false, {}, {}, {}, {}) }
+        save("onboarding-1")
+        compose.onNodeWithText(text(R.string.action_get_started)).performClick()
+        save("onboarding-2")
+        repeat(2) { compose.onNodeWithText(text(R.string.action_not_now)).performClick() }
+        save("onboarding-3")
+        compose.onNodeWithText(text(R.string.action_not_now)).performClick()
+        save("onboarding-4")
+    }
+}
