@@ -1,10 +1,10 @@
 # Development environment
 
-Checked on 28 December 2026. No app code exists yet.
+Checked on 28 December 2026.
 
 ## In short
 
-Code is written, built and tested in the cloud. Your PC needs nothing for that. To see the app running you need an Android phone, because the cloud machine can't run an emulator.
+Code is written, built and tested in the cloud. Your PC needs nothing for that. To see the app running properly you need an Android phone. The cloud machine can run an emulator, but only very slowly.
 
 ## Claude Code skills
 
@@ -25,7 +25,7 @@ Claude loads these by itself when a task matches. They live in `.claude/skills/`
 | Android SDK | Platform 37.1 and build tools 36.0.0 installed, about 500 MB |
 | Platform tools and ADB | 37.0.3 installed. No device to connect to |
 | Kotlin | 2.4.21, supplied by Gradle. No separate install needed |
-| Emulator | **Not available.** The machine has no hardware virtualisation (`/dev/kvm`) |
+| Emulator | Works without hardware virtualisation (`/dev/kvm`), very slowly. The recipe is in [Testing](TESTING.md#an-emulator-without-hardware-support) |
 | Android Studio | Not applicable in the cloud |
 
 The Android SDK isn't kept between cloud sessions. Reinstall it with this, which takes about 10 seconds and accepts Google's SDK licence:
@@ -37,7 +37,7 @@ export ANDROID_HOME=/opt/android-sdk
 
 The cloud environment must allow `dl.google.com`. That was added with your approval.
 
-### What was tested
+### What was tested before the app existed
 
 A throwaway project, which isn't part of this repository, compiled every Kotlin example in the nine skills with the versions in `gradle/libs.versions.toml`.
 
@@ -48,7 +48,7 @@ A throwaway project, which isn't part of this repository, compiled every Kotlin 
 | Unit tests | 14 of 14 passed |
 | Lint | No errors. Its warnings: a newer Kotlin exists, and the test project has no icon |
 
-**Not tested:** anything on a phone or emulator. That includes GPS recording, detecting songs, live maps, blur, battery use and signing in to Spotify.
+For the app itself, see [Testing](TESTING.md).
 
 ## Main versions
 
@@ -65,7 +65,7 @@ A throwaway project, which isn't part of this repository, compiled every Kotlin 
 
 Kotlin 2.5.0 is out, but Hilt 2.61 fails to build with it. The build problems already found and solved are in `.claude/skills/android-kotlin-engineering/references/build-setup.md`.
 
-Spotify App Remote 0.8.0 is a file downloaded from Spotify's GitHub, not a Gradle dependency. It isn't in this repository. Download it when work on the Spotify extra begins, and check its SHA-256 against the one in the `spotify-android-integration` skill.
+Spotify App Remote 0.8.0 is a file downloaded from Spotify's GitHub, not a Gradle dependency. It is in `app/libs/`, and [Integrations](INTEGRATIONS.md#spotify-app-remote-optional) has its checksum.
 
 ## Your Windows PC
 
@@ -89,7 +89,7 @@ Use Android 12 or newer if you can: the glass blur needs it.
 1. **GitHub repository.** Choose or create one, so this work can be pushed.
 2. **Google Maps key.** In [Google Cloud](https://console.cloud.google.com/), turn on billing and Maps SDK for Android, then create a key. Restrict it to that API and to the app's package name and SHA-1. Set a budget alert.
 3. **Put keys in `secrets.properties`,** in the project's root folder. Git ignores it. Start from `local.defaults.properties`. Don't paste keys into chat.
-4. **Spotify set-up,** before work on the Spotify extra begins. See below.
+4. **Spotify set-up,** if you want the live controls. See below.
 5. **Before release:** a signing key kept outside Git, and Play Console declarations for the location service and, for apps targeting Android 17, for precise location.
 
 ### Spotify

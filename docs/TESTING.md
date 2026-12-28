@@ -1,0 +1,75 @@
+# Testing
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+Tests run on the computer, without a phone. Database and screen tests use Robolectric, which downloads Android itself on the first run.
+
+| Area | Test |
+|---|---|
+| Creating, starting and ending a journey, saving points, pause and resume, recovery, provider switching | `JourneyRecordingTest` |
+| Distance and GPS filtering | `LocationFilterTest` |
+| Song changes, duplicates, repeats, adverts | `TrackTransitionDetectorTest` |
+| Telling players apart | `ProviderIdentificationTest`, `MediaSessionMusicProviderTest` |
+| Placing songs by time, interpolation, gaps | `SongLocatorTest` |
+| Statistics | `JourneyStatsTest` |
+| Replay, simplifying, hiding the ends | `RouteReplayTest` |
+| Migrations | `MigrationTest` |
+| Repositories, deleting, export, share picture | `RoomJourneyRepositoryTest`, `SettingsRepositoryTest` |
+| Screens | `ScreensTest` |
+
+`JourneyRecordingTest` uses the real recorder and a real database, with a simulated drive and simulated players on a clock the test controls. Those stand-ins exist only under `src/test`. The app itself has no fake GPS or fake player.
+
+`GalleryTest` draws every main screen into `app/build/reports/screens/`. Look at them after a visual change. It doesn't compare them with anything.
+
+## Demo journey
+
+A debug build has **Settings > Developer > Add a demo journey**, to see the recap without travelling. Its songs and artists are invented. It has a Demo badge, is left out of the totals, and doesn't exist in a release build.
+
+## Simulating GPS
+
+**On an emulator**, use Extended controls > Location to play a route or a GPX file, or send points yourself:
+
+```bash
+adb emu geo fix 77.5946 12.9716     # longitude first
+```
+
+**On a phone**, turn on Developer options, choose a mock location app under *Select mock location app*, and play a route in it. Turn it off afterwards.
+
+## An emulator without hardware support
+
+Cloud machines without `/dev/kvm` can run one, at a fraction of normal speed. Expect ten minutes to start and several seconds for each tap. It is good for checking that something works, not how smooth it is.
+
+```bash
+sdkmanager "emulator" "system-images;android-30;google_apis;x86_64"
+avdmanager create avd -n r30 -k "system-images;android-30;google_apis;x86_64"
+ANDROID_I_WANT_MY_TCG=yes emulator -avd r30 -accel off -no-window -no-audio -gpu swiftshader_indirect
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global animator_duration_scale 0
+```
+
+## On a phone
+
+These need a real phone and can't be automated here. Tick them off before a release.
+
+**Recording**
+- [ ] Walk or drive for 15 minutes with the screen locked. The route has no unexplained gaps
+- [ ] Swipe the app away during a journey. The notification stays and the route continues
+- [ ] Pause and end from the notification
+- [ ] `adb shell am kill com.routune.app`, or restart the phone, during a journey. It carries on or offers to resume
+- [ ] Record for an hour and look at the battery use
+
+**Music**
+- [ ] Spotify: play, skip, pause for a minute, repeat a song. Each play is listed once
+- [ ] YouTube Music: the same. Connections shows Working, or Partly working and what is missing
+- [ ] Start a journey with music already playing, and switch players in the middle
+- [ ] Start with music access off, and add a song by hand
+
+**With a Maps key**: streets appear in dark and light, covers sit on the route, and the camera follows in the replay.
+
+**With a Spotify client ID**: connect, turn music access off, and see "Live from Spotify, not saved". After the journey, that song isn't in it.
+
+**Look and feel**: Android 12 or newer for the blur, largest font size, TalkBack, and system animations off.
+
+To see detection from the outside, run `adb shell dumpsys media_session` while music plays. If a player isn't listed there with its metadata, no app can see it.

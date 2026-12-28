@@ -1,0 +1,60 @@
+# Setup
+
+## Build
+
+You need JDK 21 and an Android SDK with platform 37.1 and build tools 36.0.0. Android Studio is optional. Gradle comes with the project.
+
+```bash
+export ANDROID_HOME=/path/to/android-sdk     # Windows: set ANDROID_HOME, and use gradlew.bat
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+The app builds and runs with no keys at all. Each key below switches on one extra.
+
+## Where keys go
+
+Copy `local.defaults.properties` to `secrets.properties` in the project's root folder and edit the copy. Git ignores `secrets.properties`. Never put a real value in `local.defaults.properties`, which is committed.
+
+```properties
+MAPS_API_KEY=your-key
+SPOTIFY_CLIENT_ID=your-client-id
+SPOTIFY_REDIRECT_URI=your-redirect-address
+```
+
+Build again after changing it. A key inside an APK can always be read by someone who has the APK, so its restrictions protect it, not its secrecy.
+
+## Google Maps
+
+Without a key, Routune draws routes on its own plain background and everything else works. The Connections screen says so.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) create a project and turn on billing. Set a budget alert.
+2. Enable **Maps SDK for Android**.
+3. Create an API key. Restrict it to **Android apps**, with package `com.routune.app` and the SHA-1 of every key you sign with, and to **Maps SDK for Android** only.
+4. Set `MAPS_API_KEY` in `secrets.properties` and build again.
+
+Grey map with a Google logo? The package name, SHA-1 or API restriction doesn't match, or billing is off. `adb logcat -s "Google Android Maps SDK"` names the reason.
+
+## Spotify
+
+Optional, and not needed to detect songs. See [Integrations](INTEGRATIONS.md#spotify-app-remote-optional).
+
+## Signing
+
+Google and Spotify recognise the app by its package name together with the SHA-1 of the key that signed it. Print yours with:
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -storepass android | grep SHA1
+```
+
+**Debug.** Each machine makes its own `~/.android/debug.keystore`. Android refuses to update an installed app with one signed by a different key, so either use the same file on every machine or uninstall first, which **erases your journeys**. Export them first.
+
+**Release.** `./gradlew :app:assembleRelease` makes an unsigned, optimised APK. Before publishing, create an upload key, keep it and its passwords outside this repository, and add a signing configuration that reads them from `keystore.properties`, which Git ignores. Losing that key means losing the ability to update the app, unless Play App Signing holds it.
+
+The application ID `com.routune.app` can never change once the app is published. Change it before then if you want another.
+
+## Before publishing on Google Play
+
+- Declare the `location` foreground service and precise location in Play Console, and explain notification access. Google reviews all three.
+- Add a privacy policy. [Privacy](PRIVACY.md) has the facts for it.
+- Check Spotify's terms again. [Integrations](INTEGRATIONS.md#spotifys-terms) lists the open points.

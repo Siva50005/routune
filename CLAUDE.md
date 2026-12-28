@@ -2,7 +2,7 @@
 
 A native Android app that records a journey by GPS, notices which songs play along the way, and replays the trip as an animated map with its soundtrack. Everything stays on the phone.
 
-**Status:** environment set-up only. No app code yet. Don't start building the app until Shiva asks.
+**Status:** version 1.0.0 is built: every screen, recording, music detection, recap, history, export and settings. Not yet tried on a real phone, with a real player, or with a Maps key or Spotify client ID. `docs/ARCHITECTURE.md` explains how it fits together.
 
 ## Use the project skills
 
@@ -22,7 +22,7 @@ Load the matching skill **before** planning, writing or reviewing code on its to
 
 Google's official skills go deeper on: `navigation-3`, `adaptive`, `edge-to-edge`, `jetpack-compose-performance`, `r8-analyzer`, `testing-setup`, `android-permissions-security` and `android-intent-security`. Run the two security skills over any change to the manifest, a permission or an intent. If one disagrees with this file, this file wins.
 
-The `references/*.kt` files in the skills are patterns that compile; the plain-Kotlin and database ones also have passing tests. None has run on a device yet. Adapt them; don't paste them in unread.
+The `references/*.kt` files in the skills are patterns that compile. Where the app already has its own version, follow the app.
 
 ## Stack
 
@@ -46,7 +46,12 @@ Library knowledge goes stale. Before using an API you aren't sure of, check the 
 - One Activity. One foreground service, of type `location`, running only while a journey is recorded.
 - Assume the process can die on any line. Persist first, then act.
 
-Start with a single `:app` module: `core/{data,database,datastore,ui,common}`, `tracking/`, `media/`, `feature/{home,record,journey,recap,settings,onboarding}`.
+One `:app` module, package `com.routune.app`, in the layout Shiva asked for: `domain/{model,repository,usecase}`, `data/{database,repository,preferences,artwork,export}`, `location`, `music`, `maps`, `notifications`, `di`, `presentation/{theme,components,navigation,...}` with one package per feature.
+
+- `JourneyLifecycle` is the only place a journey starts, pauses, resumes or ends. Screens and the notification both go through it.
+- The service watches the open journey in Room and records while it says RECORDING. It keeps no state of its own.
+- `RouteRecorder` knows nothing about music, and `PlayRecorder` nothing about GPS. `PlaceSongs` joins them by time.
+- Every map goes through `JourneyMap`, which uses Google Maps with a key and Routune's own drawing without one.
 
 ## Code
 
@@ -72,7 +77,7 @@ Start with a single `:app` module: `core/{data,database,datastore,ui,common}`, `
 - The phone holds the only copy. Never use a destructive migration. Commit Room schemas and test every migration.
 - Unknown is `NULL`. Never invent a place, an artist or a time.
 - Record where each song's data came from (`source`), since that decides what may be kept.
-- Users can export, import and delete everything.
+- Users can export and delete everything. Importing an export isn't built yet.
 
 ## Security and privacy
 
@@ -104,7 +109,8 @@ Don't promise or invent anything beyond this.
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
-- Cloud sessions have no emulator. Say which device checks weren't run.
+- `GalleryTest` draws every screen into `app/build/reports/screens/`. Look at the pictures after any visual change.
+- An emulator runs in the cloud without hardware support, but very slowly. `docs/TESTING.md` has the recipe. Say which device checks weren't run.
 - Report real results. A failed or skipped check is reported as failed or skipped.
 
 ## Environment
