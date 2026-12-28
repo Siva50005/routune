@@ -455,6 +455,7 @@ private fun SongLine(
 @Composable
 private fun NoMusic(state: ActiveUiState, actions: ActiveActions) {
     val connections = state.connections
+    val isPaused = state.journey?.status == JourneyStatus.PAUSED
     val needsSetUp = connections.musicMode == MusicMode.AUTOMATIC && !connections.musicAccess
     Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -463,6 +464,7 @@ private fun NoMusic(state: ActiveUiState, actions: ActiveActions) {
                 Text(
                     stringResource(
                         when {
+                            isPaused -> R.string.music_paused_title
                             connections.musicMode == MusicMode.MANUAL_ONLY -> R.string.music_manual_title
                             needsSetUp -> R.string.music_off_title
                             else -> R.string.music_waiting_title
@@ -473,6 +475,7 @@ private fun NoMusic(state: ActiveUiState, actions: ActiveActions) {
                 Text(
                     stringResource(
                         when {
+                            isPaused -> R.string.music_paused_text
                             connections.musicMode == MusicMode.MANUAL_ONLY -> R.string.music_manual_text
                             needsSetUp -> R.string.music_off_text
                             else -> R.string.music_waiting_text
@@ -485,7 +488,7 @@ private fun NoMusic(state: ActiveUiState, actions: ActiveActions) {
         }
         if (needsSetUp) {
             TextAction(stringResource(R.string.action_set_up_music), actions.openConnections)
-        } else if (connections.musicMode == MusicMode.AUTOMATIC) {
+        } else if (connections.musicMode == MusicMode.AUTOMATIC && !isPaused) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 ProviderId.detectable.forEach { provider ->
                     val status = connections.players[provider]
@@ -540,7 +543,8 @@ private fun Controls(
         SecondaryButton(
             stringResource(if (isRecording) R.string.action_pause else R.string.action_resume),
             onPauseResume,
-            Modifier.weight(1f),
+            // "Resume" is longer than "End", and both must fit on one line on a narrow phone.
+            Modifier.weight(1.3f),
             if (isRecording) R.drawable.ic_pause else R.drawable.ic_play,
             enabled = !isEnding,
         )

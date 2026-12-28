@@ -169,6 +169,26 @@ class JourneyRecordingTest {
     }
 
     @Test
+    fun `a song that outlives a lost process and a pause is still one song`() = journeyTest {
+        val id = begin()
+        spotify.play("One", positionMs = 0, durationMs = 900_000)
+        delay(MINUTE)
+        loseProcess()
+        delay(MINUTE)
+        spotify.play("One", positionMs = 2 * MINUTE, durationMs = 900_000)
+        startService()
+        delay(MINUTE)
+        lifecycle.pause()
+        delay(MINUTE)
+        spotify.play("One", positionMs = 4 * MINUTE, durationMs = 900_000)
+        lifecycle.resume()
+        delay(MINUTE)
+        lifecycle.end()
+
+        assertThat(repository.details(id)!!.plays).hasSize(1)
+    }
+
+    @Test
     fun `losing the signal leaves a gap instead of a line`() = journeyTest {
         val id = begin()
         delay(MINUTE)

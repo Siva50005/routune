@@ -104,6 +104,8 @@
     <string name="live_not_saved">Live from Spotify, not saved</string>
     <string name="music_waiting_title">Waiting for music</string>
     <string name="music_waiting_text">Play something in Spotify or YouTube Music.</string>
+    <string name="music_paused_title">Journey paused</string>
+    <string name="music_paused_text">Resume to record your route and songs again.</string>
     <string name="music_off_title">Music detection is off</string>
     <string name="music_off_text">Your route is being recorded without songs.</string>
     <string name="music_manual_title">Adding songs by hand</string>
@@ -192,7 +194,7 @@
     <string name="spotify_update">Update the Spotify app</string>
     <string name="spotify_disconnected">The connection to Spotify was lost</string>
     <string name="map_ready">Ready</string>
-    <string name="map_no_key">No key, using drawn map</string>
+    <string name="map_no_key">Drawn map</string>
     <string name="map_no_play_services">Google Play services missing</string>
     <string name="map_ready_text">Routes are shown on Google Maps. A map with no streets usually means the key is restricted to another app or the phone is offline.</string>
     <string name="map_no_key_text">Routes, songs and replays all work on Routune\'s own drawn map. To see streets behind them, this app has to be built with a Google Maps key:</string>

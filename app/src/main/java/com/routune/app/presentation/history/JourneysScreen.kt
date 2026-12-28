@@ -145,7 +145,7 @@ private fun JourneyCard(summary: JourneySummary, onClick: () -> Unit, onMore: ()
     val journey = summary.journey
     ContentCard(modifier, onClick, PaddingValues(Space.m)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.l)) {
-            RoutePreview(summary.preview, Modifier.size(92.dp).clip(MaterialTheme.shapes.medium))
+            RoutePreview(summary.preview, Modifier.size(72.dp).clip(MaterialTheme.shapes.medium))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     title(summary),

@@ -144,16 +144,18 @@ class PlayRecorder @Inject constructor(
     }
 
     /**
-     * After a pause or a restart the same song may still be playing. If its position picks up where it was left,
-     * it is the same play and not a second one.
+     * After a pause or a restart the same song may still be playing. If its position lies between what was heard and
+     * the time gone by since it started, it is the same play and not a second one. The time gone by is the limit
+     * because a lost process also loses some listening time.
      */
-    private fun PlaybackEvent.continuesWith(snapshot: PlaybackSnapshot, startedAtMs: Long): Boolean {
-        val gap = startedAtMs - (endedAtMs ?: startedAtMs)
+    private fun PlaybackEvent.continuesWith(snapshot: PlaybackSnapshot, newStartMs: Long): Boolean {
+        val gap = newStartMs - (endedAtMs ?: newStartMs)
         val first = startPositionMs
         val now = snapshot.positionMs
         if (first == null || now == null) return gap <= UNKNOWN_POSITION_GAP_MS
-        val expected = first + listenedMs
-        return now in (expected - POSITION_SLACK_MS)..(expected + gap + POSITION_SLACK_MS)
+        val heardUpTo = first + listenedMs
+        val furthest = first + (newStartMs - startedAtMs)
+        return now in (heardUpTo - POSITION_SLACK_MS)..(maxOf(heardUpTo, furthest) + POSITION_SLACK_MS)
     }
 
     private fun PlaybackSnapshot.capability(atMs: Long) = ProviderCapability(

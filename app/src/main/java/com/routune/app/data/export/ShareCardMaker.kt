@@ -145,7 +145,8 @@ class ShareCardMaker @Inject constructor(
         canvas.drawRect(0f, 0f, w, h, paint)
         fun glow(x: Float, y: Float, radius: Float, color: Int) {
             paint.shader = RadialGradient(x, y, radius, color, color and 0x00FFFFFF, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, w, h, paint)
+            // Only where the glow reaches: gradients are the slow part of the picture.
+            canvas.drawRect(max(0f, x - radius), max(0f, y - radius), min(w, x + radius), min(h, y + radius), paint)
         }
         glow(80f, 60f, 1000f, 0x70635AD6)
         glow(w, 900f, 900f, 0x503A74E0)

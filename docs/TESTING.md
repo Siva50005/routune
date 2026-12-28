@@ -42,12 +42,26 @@ adb emu geo fix 77.5946 12.9716     # longitude first
 Cloud machines without `/dev/kvm` can run one, at a fraction of normal speed. Expect ten minutes to start and several seconds for each tap. It is good for checking that something works, not how smooth it is.
 
 ```bash
-sdkmanager "emulator" "system-images;android-30;google_apis;x86_64"
-avdmanager create avd -n r30 -k "system-images;android-30;google_apis;x86_64"
-ANDROID_I_WANT_MY_TCG=yes emulator -avd r30 -accel off -no-window -no-audio -gpu swiftshader_indirect
-adb shell settings put global hide_error_dialogs 1
-adb shell settings put global animator_duration_scale 0
+sdkmanager "emulator" "system-images;android-34;google_atd;x86_64"
+avdmanager create avd -n r34 -k "system-images;android-34;google_atd;x86_64"
+ANDROID_I_WANT_MY_TCG=yes emulator -avd r34 -accel off -no-window -no-audio -gpu swiftshader_indirect
+adb root && adb shell setprop debug.hwui.drawing_enabled 1   # this image draws nothing until told to; then restart the app
 ```
+
+The Android 11 image starts too, but its system restarts by itself again and again.
+
+The share picture takes several minutes there, because it is painted by an emulated processor.
+
+## What was checked for 1.0.0
+
+On that Android 14 emulator, with the optimised APK, simulated GPS and a throwaway player app that publishes a real media session under Spotify's package name:
+
+- Onboarding, starting, distance, route, notification, song changes with covers
+- Screen off: route and a song change were both recorded
+- `kill -9` on the process with the screen off: Android brought the recorder back in about two seconds, with every song kept
+- Pause, resume, end, recap, the share sheet, history after a full stop, installing an update over it
+
+Not checked: anything in the list below.
 
 ## On a phone
 
