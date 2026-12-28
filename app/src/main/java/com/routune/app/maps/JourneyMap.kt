@@ -1,0 +1,149 @@
+package com.routune.app.maps
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.routune.app.R
+import com.routune.app.domain.model.GeoPoint
+import com.routune.app.presentation.components.LocalArtworkFile
+import com.routune.app.presentation.components.placeholderColors
+import com.routune.app.presentation.theme.LocalPalette
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+val LocalMapStatus = staticCompositionLocalOf { MapStatus.NO_KEY }
+
+/**
+ * The map on every screen. It is a Google map when one is available and Routune's own drawing when not, with the
+ * same route, markers and camera moves.
+ *
+ * [lines], [head] and [songProgress] are functions so an animation can change them without recomposing the screen.
+ */
+@Composable
+fun JourneyMap(
+    lines: () -> List<List<GeoPoint>>,
+    focus: MapFocus,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    head: () -> GeoPoint? = { null },
+    start: GeoPoint? = null,
+    end: GeoPoint? = null,
+    songs: List<MapSong> = emptyList(),
+    isSongVisible: (MapSong) -> Boolean = { true },
+    selectedPlayId: String? = null,
+    onSongClick: (String) -> Unit = {},
+) {
+    if (LocalMapStatus.current == MapStatus.READY) {
+        GoogleJourneyMap(
+            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, selectedPlayId, onSongClick,
+        )
+    } else {
+        DrawnJourneyMap(
+            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, selectedPlayId, onSongClick,
+        )
+    }
+}
+
+/** Covers decoded in advance, because a map marker is a snapshot and can't wait for an image to load. */
+@Composable
+internal fun rememberCovers(songs: List<MapSong>): Map<String, ImageBitmap> {
+    val find = LocalArtworkFile.current
+    val names = songs.mapNotNull { it.track.artworkFile }.toSet()
+    val covers by produceState(emptyMap<String, ImageBitmap>(), names, find) {
+        value = withContext(Dispatchers.IO) {
+            names.mapNotNull { name ->
+                val options = BitmapFactory.Options().apply { inSampleSize = 2 }
+                find(name)?.let { BitmapFactory.decodeFile(it.path, options) }?.let { name to it.asImageBitmap() }
+            }.toMap()
+        }
+    }
+    return covers
+}
+
+@Composable
+internal fun SongMarker(song: MapSong, cover: ImageBitmap?, isSelected: Boolean, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val size = if (isSelected) 60.dp else 46.dp
+    val shape = RoundedCornerShape(if (isSelected) 16.dp else 13.dp)
+    Box(modifier.padding(7.dp)) {
+        val colors = placeholderColors(song.track.id)
+        Box(
+            Modifier
+                .shadow(if (isSelected) 14.dp else 6.dp, shape)
+                .size(size)
+                .background(if (isSelected) MaterialTheme.colorScheme.primary else palette.markerBorder, shape)
+                .padding(3.dp)
+                .clip(RoundedCornerShape(if (isSelected) 13.dp else 10.dp))
+                .background(Brush.linearGradient(listOf(colors.first, colors.second))),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (cover != null) {
+                Image(cover, contentDescription = null, Modifier.fillMaxSize())
+            } else {
+                Icon(painterResource(R.drawable.ic_music_note), null, Modifier.size(size * 0.42f), tint = Color.White)
+            }
+        }
+        Text(
+            song.index.toString(),
+            Modifier
+                .align(Alignment.BottomEnd)
+                .padding(start = size - 14.dp, top = size - 14.dp)
+                .background(palette.actionStart, CircleShape)
+                .border(1.5.dp, palette.markerBorder, CircleShape)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            color = Color.White,
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
+/** Where the journey began or finished. */
+@Composable
+internal fun EndMarker(isStart: Boolean, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val color = if (isStart) palette.routeStart else palette.routeEnd
+    Box(
+        modifier.size(24.dp).background(palette.markerBorder, CircleShape).padding(3.dp).background(color, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (isStart) {
+            Box(Modifier.size(7.dp).background(Color.White, CircleShape))
+        } else {
+            Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(12.dp), tint = Color.White)
+        }
+    }
+}
+
+/** The moving head of the route. */
+@Composable
+internal fun HeadMarker(modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    Box(modifier.size(44.dp).background(palette.routeEnd.copy(alpha = 0.25f), CircleShape), Alignment.Center) {
+        Box(Modifier.size(20.dp).background(Color.White, CircleShape).padding(4.dp).background(palette.routeEnd, CircleShape))
+    }
+}

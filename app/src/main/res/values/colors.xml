@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only for what Android draws before Compose starts. Everything else is in theme/Color.kt. -->
+    <color name="window_background">#0E1120</color>
+</resources>
