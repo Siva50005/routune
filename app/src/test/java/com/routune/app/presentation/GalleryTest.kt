@@ -9,6 +9,9 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.routune.app.R
+import com.routune.app.data.artwork.ArtworkStore
+import com.routune.app.data.export.ShareCardMaker
+import com.routune.app.data.export.ShareCardOptions
 import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.ProviderCapability
 import com.routune.app.domain.model.ProviderId
@@ -43,7 +46,10 @@ import com.routune.app.testing.T0
 import com.routune.app.testing.journey
 import com.routune.app.testing.sampleDetails
 import com.routune.app.testing.toSummary
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 import java.io.File
 
 /**
@@ -168,6 +174,14 @@ class GalleryTest : ScreenTest() {
     @Test fun settingsLight() = capture("settings-light", ThemeMode.LIGHT) { Settings() }
     @Test fun connections() = capture("connections") { ConnectionsScreen(connections, {}, {}, {}, {}, {}) }
     @Test fun troubleshooting() = capture("troubleshooting") { TroubleshootingScreen(connections, {}, {}, {}) }
+    @Test fun shareCard() = runTest {
+        val context = RuntimeEnvironment.getApplication()
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val maker = ShareCardMaker(context, ArtworkStore(context, dispatcher), dispatcher)
+        listOf("share-card" to false, "share-card-private" to true).forEach { (name, hideEnds) ->
+            maker.create(details, ShareCardOptions(hideEnds))!!.file.copyTo(File("build/reports/screens/$name.png"), overwrite = true)
+        }
+    }
     @Test fun onboarding() {
         show { OnboardingScreen(Connections(notifications = false), false, {}, {}, {}, {}) }
         save("onboarding-1")
