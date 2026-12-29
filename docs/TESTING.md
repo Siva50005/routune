@@ -63,6 +63,19 @@ On that Android 14 emulator, with the optimised APK, simulated GPS and a throwaw
 
 Not checked: anything in the list below.
 
+## What was checked for 1.1.0
+
+On the same Android 14 emulator, with the optimised APK (plus the x86_64 engine it needs) and real map tiles:
+
+- Installed over 1.0.0 with the same key: journeys, statistics and an unfinished recording were kept, and the recording carried on.
+- An old journey's recap shows its route and songs over streets with names. The replay moves over the same map.
+- While recording with simulated GPS, the map follows and shows streets, areas and stops, in the light theme.
+- With the OpenGL build of MapLibre this emulator garbled every name; the default Vulkan build draws them correctly. That is why the app uses it.
+
+Not checked: Vulkan on a real phone, and how much data and battery the map uses on a long journey.
+
+The map needs the network inside the emulator. Behind a proxy: `adb root`, `adb reverse tcp:3128 tcp:<proxy port>`, `adb shell settings put global http_proxy localhost:3128`. Build with `-Proutune.emulator=true`, because the normal APK holds only phone engines.
+
 ## On a phone
 
 These need a real phone and can't be automated here. Tick them off before a release.
