@@ -194,11 +194,10 @@
     <string name="spotify_update">Update the Spotify app</string>
     <string name="spotify_disconnected">The connection to Spotify was lost</string>
     <string name="map_ready">Ready</string>
-    <string name="map_no_key">Drawn map</string>
-    <string name="map_no_play_services">Google Play services missing</string>
-    <string name="map_ready_text">Routes are shown on Google Maps. A map with no streets usually means the key is restricted to another app or the phone is offline.</string>
-    <string name="map_no_key_text">Routes, songs and replays all work on Routune\'s own drawn map. To see streets behind them, this app has to be built with a Google Maps key:</string>
-    <string name="map_no_play_services_text">This phone can\'t show Google Maps. Routune draws your routes itself.</string>
+    <string name="open_street_map">OpenStreetMap</string>
+    <string name="map_credit">OpenFreeMap © OpenMapTiles Data from OpenStreetMap</string>
+    <string name="map_streets_text">Streets and place names load over the internet while a map is open. Places you have looked at stay on this phone for a while, so they also work offline. The map service sees which area it is asked for. It is never sent your route or your songs.</string>
+    <string name="map_google_text">Routes are shown on Google Maps. A map with no streets usually means the phone is offline, or the key is restricted to another app.</string>
     <string name="onboarding_welcome_text">Press start when you set off. Routune draws your route and notes each song where it began, then plays the whole trip back to you.</string>
     <string name="onboarding_location">Where you go</string>
     <string name="onboarding_location_text">Location draws your route and puts each song in its place on the map. Choose Precise and While using the app when Android asks.</string>
@@ -255,7 +254,7 @@
     <string name="about_title">About Routune</string>
     <string name="version">Version %1$s</string>
     <string name="about_text">Routune has no account, no server, no adverts and no analytics. Your journeys live in this app\'s private storage and leave the phone only when you share or export them.</string>
-    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
+    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Map: © OpenStreetMap contributors (ODbL), OpenMapTiles (CC BY 4.0), tiles by OpenFreeMap, style based on OSM Liberty (BSD, CC BY), drawn by MapLibre (BSD). Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
     <string name="export_file">routune-journeys.zip</string>
     <string name="export_warning">The file holds the exact places and times of your journeys, and it isn\'t encrypted. Save it somewhere only you can reach.</string>
     <string name="export_choose">Choose where to save</string>
@@ -276,7 +275,6 @@
     <string name="check_notifications">Notifications allowed</string>
     <string name="check_music">Music access on</string>
     <string name="check_player">A supported player installed</string>
-    <string name="check_map">Google Maps set up</string>
     <string name="check_ok">OK</string>
     <string name="check_missing">Missing</string>
     <string name="expanded">Open</string>
@@ -294,7 +292,7 @@
     <string name="help_route">My route has gaps or jumps</string>
     <string name="help_route_text">Tunnels, tall buildings and pockets deep in a bag weaken GPS. Routune drops readings it can\'t trust and leaves a gap where it has none, instead of drawing a line you may not have travelled.</string>
     <string name="help_map">The map has no streets</string>
-    <string name="help_map_text">Without a Google Maps key, Routune draws routes on a plain background. With a key, an empty map usually means there is no connection, or the key is restricted to a different package name or signing key.</string>
+    <string name="help_map_text">Streets and names load over the internet. Without a connection you see only places that were loaded before, and your route is still recorded and drawn. Go online and open the journey again to see the streets.</string>
     <string name="notification_channel">Journey recording</string>
     <string name="notification_channel_text">Shown while a journey is being recorded</string>
     <string name="notification_recording">Recording your journey</string>
@@ -323,10 +321,4 @@
         <item quantity="one">song along the way</item>
         <item quantity="other">songs along the way</item>
     </plurals>
-    <string-array name="map_steps">
-        <item>In Google Cloud Console, create a project, turn on billing and enable Maps SDK for Android.</item>
-        <item>Create an API key. Restrict it to Android apps with the package name {package} and your signing certificate\'s SHA-1, and to Maps SDK for Android only.</item>
-        <item>Copy local.defaults.properties to secrets.properties and set MAPS_API_KEY there. Git ignores that file.</item>
-        <item>Build and install the app again. docs/SETUP.md has the details.</item>
-    </string-array>
 </resources>

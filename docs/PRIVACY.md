@@ -21,13 +21,14 @@ Other apps can't read these. They are protected by the phone's own storage encry
 | Notifications | Shows that recording is on, with Pause and End | Recording still works |
 | Notification access | Android's condition for seeing which song is playing | Songs can be added by hand |
 | Foreground service (location) | Keeps recording with the screen off | |
-| Internet, network state | Google Maps, and Spotify's SDK | |
+| Internet, network state | Map streets and names, and Spotify's SDK | |
 
 Routune doesn't ask for background location. It has no code that reads notifications, and asks Android not to deliver any.
 
 ## What uses the network
 
-- **Google Maps**, only in a build with a key. Google then learns which parts of the map are viewed and processes them under its own [privacy policy](https://policies.google.com/privacy). Without a key, no map is loaded.
+- **The street map**, while a map is on screen and only for places not loaded before. Routune asks [OpenFreeMap](https://openfreemap.org) for the map pieces in view. Its server therefore sees the phone's internet address and which areas are asked for, and those follow your route when you record or replay it. It is never sent the route itself, times, songs or an account. Its [privacy policy](https://openfreemap.org/privacy/) says normal requests are logged without address or location, and failed ones may be kept with both for 7 days. The pieces are kept in a file on the phone (up to about 50 MB) that is left out of backups and erased by **Delete everything**.
+- **Google Maps**, only in a build with a key, and then instead of the street map. Google then learns which parts of the map are viewed and processes them under its own [privacy policy](https://policies.google.com/privacy).
 - **Google Play services** supplies the location, following the phone's own location settings.
 - **Spotify's SDK**, only if you connect it. It talks to the Spotify app on the phone.
 

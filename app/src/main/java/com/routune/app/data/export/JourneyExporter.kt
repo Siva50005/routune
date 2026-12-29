@@ -9,6 +9,7 @@ import com.routune.app.di.IoDispatcher
 import com.routune.app.domain.TimeSource
 import com.routune.app.domain.model.JourneyDetails
 import com.routune.app.domain.repository.JourneyRepository
+import com.routune.app.maps.StreetMapEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -192,4 +193,7 @@ class StorageUsage @Inject constructor(
     suspend fun clearShared() {
         withContext(io) { ShareCardMaker.sharedFolder(context).deleteRecursively() }
     }
+
+    /** The saved map tiles show where the user has been. */
+    suspend fun clearMapTiles() = StreetMapEngine.clearCache(context)
 }

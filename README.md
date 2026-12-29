@@ -31,7 +31,7 @@ It builds and runs without any key. Then:
 2. Press **Start journey**, play something, and go for a walk.
 3. To see the recap without going outside, a debug build has **Settings > Developer > Add a demo journey**. Its songs are invented, and it is marked Demo everywhere.
 
-For streets behind your routes, add a [Google Maps key](docs/SETUP.md#google-maps). Without one, Routune draws routes itself. [Spotify's live controls](docs/INTEGRATIONS.md#spotify-app-remote-optional) are an optional extra.
+Streets and names come from OpenStreetMap and need no key. [Spotify's live controls](docs/INTEGRATIONS.md#spotify-app-remote-optional) are an optional extra.
 
 ## Documentation
 
@@ -39,10 +39,11 @@ For streets behind your routes, add a [Google Maps key](docs/SETUP.md#google-map
 |---|---|
 | [Setup](docs/SETUP.md) | Building, keys, signing, installing |
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together, and why |
-| [Integrations](docs/INTEGRATIONS.md) | Spotify, YouTube Music and Google Maps, and what each can't do |
+| [Integrations](docs/INTEGRATIONS.md) | Spotify, YouTube Music and maps, and what each can't do |
 | [Database](docs/DATABASE_SCHEMA.md) | Tables, rules and migrations |
 | [Privacy](docs/PRIVACY.md) | What is stored, where, and what never happens |
+| [Changelog](CHANGELOG.md) | What changed in each version |
 | [Testing](docs/TESTING.md) | Automated tests, simulated GPS, checks on a phone |
 | [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md) | The cloud machine and your PC |
 
-Built with Kotlin, Jetpack Compose, Material 3, Room, Hilt, Play Services Location and Google Maps. The typeface is Inter ([licence](docs/licenses/Inter-OFL.txt)), and the icons are Google's Material Symbols (Apache 2.0). Routune is not affiliated with Spotify or Google.
+Built with Kotlin, Jetpack Compose, Material 3, Room, Hilt, Play Services Location and MapLibre. The typeface is Inter ([licence](docs/licenses/Inter-OFL.txt)), and the icons are Google's Material Symbols (Apache 2.0). Routune is not affiliated with Spotify or Google.

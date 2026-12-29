@@ -32,7 +32,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routune.app.R
-import com.routune.app.maps.MapStatus
 import com.routune.app.presentation.components.BackHeader
 import com.routune.app.presentation.components.ContentCard
 import com.routune.app.presentation.components.ScrollScreen
@@ -92,7 +91,6 @@ fun TroubleshootingScreen(
                     stringResource(R.string.check_player),
                     connections.players.values.any { it != PlayerStatus.NOT_INSTALLED },
                 )
-                Check(stringResource(R.string.check_map), connections.map == MapStatus.READY)
             }
         }
         item {

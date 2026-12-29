@@ -32,7 +32,7 @@ flowchart LR
 | `data` | Room, DataStore, covers, the share picture, export |
 | `location` | GPS source, filter, route recorder, tracker and service |
 | `music` | Players, choosing between them, song changes, play recorder. `music/spotify` is the optional SDK |
-| `maps` | One map interface with two renderers |
+| `maps` | One map interface over OpenStreetMap or Google Maps |
 | `notifications`, `di` | The recording notification, Hilt modules |
 | `presentation` | Theme, shared components, navigation, one package per feature |
 

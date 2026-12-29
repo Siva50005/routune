@@ -26,7 +26,7 @@ Build again after changing it. A key inside an APK can always be read by someone
 
 ## Google Maps
 
-Without a key, Routune draws routes on its own plain background and everything else works. The Connections screen says so.
+Optional. Routune shows OpenStreetMap without any key. With a key, it shows Google Maps instead.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/) create a project and turn on billing. Set a budget alert.
 2. Enable **Maps SDK for Android**.
@@ -58,3 +58,12 @@ The application ID `com.routune.app` can never change once the app is published.
 - Declare the `location` foreground service and precise location in Play Console, and explain notification access. Google reviews all three.
 - Add a privacy policy. [Privacy](PRIVACY.md) has the facts for it.
 - Check Spotify's terms again. [Integrations](INTEGRATIONS.md#spotifys-terms) lists the open points.
+
+## Releasing a version
+
+1. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`. A phone refuses an update whose code isn't higher or equal.
+2. Describe it in `CHANGELOG.md`.
+3. Run the tests, then `./gradlew :app:assembleRelease`, and sign with **the same key as before**. Another key can't update the installed app, and removing the app deletes its journeys.
+4. Commit, then `git tag -a v1.2.3 -m "Routune 1.2.3"` and `git push --follow-tags`.
+
+A release holds code for phones only. To run it on an emulator on a PC, add `-Proutune.emulator=true`.

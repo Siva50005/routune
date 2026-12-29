@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +27,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.routune.app.R
 import com.routune.app.domain.model.GeoPoint
 import com.routune.app.presentation.components.LocalArtworkFile
@@ -36,11 +40,10 @@ import com.routune.app.presentation.theme.LocalPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val LocalMapStatus = staticCompositionLocalOf { MapStatus.NO_KEY }
+val LocalMapKind = staticCompositionLocalOf { MapKind.PLAIN }
 
 /**
- * The map on every screen. It is a Google map when one is available and Routune's own drawing when not, with the
- * same route, markers and camera moves.
+ * The map on every screen, with the same route, markers and camera moves whichever map is underneath.
  *
  * [lines], [head] and [songProgress] are functions so an animation can change them without recomposing the screen.
  */
@@ -58,7 +61,7 @@ fun JourneyMap(
     selectedPlayId: String? = null,
     onSongClick: (String) -> Unit = {},
 ) {
-    if (LocalMapStatus.current == MapStatus.READY) {
+    if (LocalMapKind.current == MapKind.GOOGLE) {
         GoogleJourneyMap(
             lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, selectedPlayId, onSongClick,
         )
@@ -138,6 +141,25 @@ internal fun EndMarker(isStart: Boolean, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The licences of the map and its data ask for this to be visible on the map. */
+@Composable
+internal fun MapCredit(modifier: Modifier = Modifier) {
+    val links = LocalUriHandler.current
+    Text(
+        stringResource(R.string.map_credit),
+        modifier
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(LocalPalette.current.mapGround.copy(alpha = 0.75f))
+            .clickable { links.openUri(COPYRIGHT_PAGE) }
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp),
+    )
+}
+
+private const val COPYRIGHT_PAGE = "https://www.openstreetmap.org/copyright"
 
 /** The moving head of the route. */
 @Composable

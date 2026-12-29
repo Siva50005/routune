@@ -78,6 +78,7 @@ class SettingsViewModel @Inject constructor(
         spotify.disconnect(forget = false)
         settings.update { UserSettings(onboardingDone = true, theme = it.theme) }
         storage.clearShared()
+        storage.clearMapTiles()
         SettingsMessage.DELETED
     }
 

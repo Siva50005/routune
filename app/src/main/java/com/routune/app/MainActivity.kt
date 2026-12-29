@@ -15,7 +15,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routune.app.data.artwork.ArtworkStore
 import com.routune.app.domain.model.ThemeMode
-import com.routune.app.maps.LocalMapStatus
+import com.routune.app.maps.LocalMapKind
 import com.routune.app.maps.MapAvailability
 import com.routune.app.notifications.JourneyNotifications
 import com.routune.app.presentation.components.LocalArtworkFile
@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
             RoutuneTheme(theme) {
                 CompositionLocalProvider(
                     LocalArtworkFile provides { name -> artwork.file(name) },
-                    LocalMapStatus provides maps.status,
+                    LocalMapKind provides maps.kind,
                 ) {
                     start?.let { RoutuneApp(it) }
                 }

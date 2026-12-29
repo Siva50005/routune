@@ -4,8 +4,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import com.routune.app.domain.model.GeoPoint
 import kotlin.math.PI
+import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.ln
+import kotlin.math.log2
 import kotlin.math.tan
 
 /**
@@ -25,6 +28,15 @@ class LocalProjection(private val origin: GeoPoint) {
             y = ((originY - mercatorY(point.latitude)) * scale).toFloat(),
         )
     }
+
+    fun unproject(flat: Offset): GeoPoint {
+        val longitude = origin.longitude + Math.toDegrees(flat.x / scale)
+        val y = originY - flat.y / scale
+        return GeoPoint(Math.toDegrees(2 * atan(exp(y)) - PI / 2), (longitude + 540).mod(360.0) - 180)
+    }
+
+    /** The zoom level, in MapLibre's 512-point tiles, at which one projected metre is [pointsPerMetre] points wide. */
+    fun zoom(pointsPerMetre: Double): Double = log2(2 * PI * scale * pointsPerMetre / 512)
 
     fun bounds(points: List<GeoPoint>): Rect? {
         if (points.isEmpty()) return null

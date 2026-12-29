@@ -5,6 +5,7 @@ import androidx.compose.animation.core.AnimationVector3D
 import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -14,15 +15,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -68,7 +73,10 @@ private val CameraConverter = TwoWayConverter<Camera, AnimationVector3D>(
     { Camera(it.v1, it.v2, it.v3) },
 )
 
-/** The recorded route on Routune's own quiet background. Needs no key, no Google and no connection. */
+/**
+ * The recorded route over OpenStreetMap. Until the streets arrive, and wherever there is no connection, the route is
+ * drawn on Routune's own quiet background instead.
+ */
 @Composable
 internal fun DrawnJourneyMap(
     lines: () -> List<List<GeoPoint>>,
@@ -158,6 +166,26 @@ internal fun DrawnJourneyMap(
             return Offset(area.center.x + (flat.x - c.x) * c.scale, area.center.y + (flat.y - c.y) * c.scale)
         }
 
+        val showsStreets = LocalMapKind.current == MapKind.STREETS
+        var hasStreets by remember { mutableStateOf(false) }
+        if (showsStreets) {
+            StreetMap(
+                view = {
+                    val c = camera.value
+                    // The camera looks at the middle of the free area. The map wants the middle of the whole view.
+                    val x = c.x + (width / 2 - area.center.x) / c.scale
+                    val y = c.y + (height / 2 - area.center.y) / c.scale
+                    StreetView(projection.unproject(Offset(x, y)), projection.zoom(c.scale.toDouble() / density.density))
+                },
+                isDark = palette.isDark,
+                onReady = { hasStreets = true },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        val ground by animateFloatAsState(if (hasStreets) 0f else 1f, tween(500), label = "ground")
+        if (ground > 0f) {
+            Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = ground }) { drawGround(palette, camera.value, area.center) }
+        }
         Canvas(
             Modifier.fillMaxSize().pointerInput(projection) {
                 detectTransformGestures { centroid, pan, zoom, _ ->
@@ -175,7 +203,6 @@ internal fun DrawnJourneyMap(
                 }
             },
         ) {
-            drawGround(palette, camera.value, area.center)
             val paths = lines().filter { it.size > 1 }.map { line ->
                 Path().apply {
                     line.forEachIndexed { i, point ->
@@ -196,6 +223,7 @@ internal fun DrawnJourneyMap(
             }
         }
 
+        if (showsStreets) MapCredit(Modifier.align(Alignment.BottomStart).padding(contentPadding))
         start?.let { EndMarker(isStart = true, Modifier.at { it }) }
         end?.let { EndMarker(isStart = false, Modifier.at { it }) }
         Box(Modifier.at { head() }) { HeadMarker() }
@@ -289,6 +317,6 @@ internal fun DrawScope.drawRoute(paths: List<Path>, palette: RoutunePalette, wid
 
 private const val FOLLOW = 0.07f
 private const val MIN_SPAN_M = 250f
-private const val MIN_SCALE = 1e-5f
+private const val MIN_SCALE = 1e-4f
 private const val MAX_SCALE = 12f
 private const val GRID_DP = 56

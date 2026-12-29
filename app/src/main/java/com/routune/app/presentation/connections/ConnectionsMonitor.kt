@@ -13,7 +13,7 @@ import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.repository.ProviderRepository
 import com.routune.app.domain.repository.SettingsRepository
 import com.routune.app.maps.MapAvailability
-import com.routune.app.maps.MapStatus
+import com.routune.app.maps.MapKind
 import com.routune.app.music.MusicPermission
 import com.routune.app.music.PlayerApps
 import com.routune.app.music.spotify.SpotifyLive
@@ -47,7 +47,7 @@ data class Connections(
     val players: Map<ProviderId, PlayerStatus> = emptyMap(),
     val capabilities: Map<ProviderId, ProviderCapability> = emptyMap(),
     val spotifyLive: SpotifyState = SpotifyState.NotConfigured,
-    val map: MapStatus = MapStatus.NO_KEY,
+    val map: MapKind = MapKind.STREETS,
     val location: LocationAccess = LocationAccess.NONE,
     val isLocationOn: Boolean = true,
     val notifications: Boolean = true,
@@ -84,7 +84,7 @@ class ConnectionsMonitor @Inject constructor(
                 players = ProviderId.detectable.associateWith { status(it, granted, capabilities[it], now.installed) },
                 capabilities = capabilities,
                 spotifyLive = live,
-                map = maps.status,
+                map = maps.kind,
                 location = now.location,
                 isLocationOn = now.isLocationOn,
                 notifications = now.notifications,

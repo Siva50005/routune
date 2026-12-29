@@ -201,7 +201,7 @@ fun RecapScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = when {
                 isExploring && isWide -> PaddingValues(top = top + 56.dp, end = panelWidth)
-                isExploring -> PaddingValues(top = top + 56.dp, bottom = sheetHeight - 24.dp)
+                isExploring -> PaddingValues(top = top + 56.dp, bottom = sheetHeight)
                 phase == RecapPhase.REVEAL -> PaddingValues(top = top + 72.dp, bottom = 190.dp)
                 else -> PaddingValues()
             },

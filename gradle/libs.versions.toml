@@ -36,6 +36,9 @@ mapsCompose = "10.1.0"
 mapsUtils = "8.1.0"
 playLocation = "21.4.0"
 
+# Maps without a key
+maplibre = "13.9.0"
+
 # Community
 coil = "3.7.0"
 haze = "2.3.0"
@@ -101,6 +104,9 @@ play-services-location = { module = "com.google.android.gms:play-services-locati
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
 maps-compose-utils = { module = "com.google.maps.android:maps-compose-utils", version.ref = "mapsCompose" }
 maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "mapsUtils" }
+
+# MapLibre's default build, which draws with Vulkan. The OpenGL build garbles names on the emulator.
+maplibre = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
 
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }

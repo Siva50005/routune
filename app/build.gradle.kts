@@ -16,10 +16,15 @@ android {
         applicationId = "com.routune.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         // The Secrets plugin does not fill unit-test manifests, so give them a dummy value.
         manifestPlaceholders["MAPS_API_KEY"] = "DEFAULT_API_KEY"
+        ndk {
+            // Real phones. An emulator on a PC also needs -Proutune.emulator=true, which adds about 12 MB.
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            if (providers.gradleProperty("routune.emulator").orNull == "true") abiFilters += "x86_64"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -81,6 +86,7 @@ dependencies {
 
     implementation(libs.play.services.location)
     implementation(libs.maps.compose)
+    implementation(libs.maplibre)
     implementation(libs.coil.compose)
     implementation(libs.haze)
     implementation(libs.haze.blur)

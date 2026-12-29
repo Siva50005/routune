@@ -67,7 +67,6 @@ import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.JourneySummary
 import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.ProviderId
-import com.routune.app.maps.MapStatus
 import com.routune.app.maps.RoutePreview
 import com.routune.app.presentation.components.ConfirmSheet
 import com.routune.app.presentation.components.ContentCard
@@ -92,6 +91,7 @@ import com.routune.app.presentation.connections.Connections
 import com.routune.app.presentation.connections.LocationAccess
 import com.routune.app.presentation.connections.PlayerStatus
 import com.routune.app.presentation.connections.statusColor
+import com.routune.app.presentation.connections.mapName
 import com.routune.app.presentation.connections.statusText
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.LocalReduceMotion
@@ -467,9 +467,9 @@ private fun ConnectionsCard(connections: Connections, onClick: () -> Unit) {
         }
         ConnectionLine(
             R.drawable.ic_map,
-            stringResource(R.string.google_maps),
-            statusText(connections.map),
-            if (connections.map == MapStatus.READY) LocalPalette.current.success else MaterialTheme.colorScheme.onSurfaceVariant,
+            mapName(connections.map),
+            stringResource(R.string.map_ready),
+            LocalPalette.current.success,
         )
     }
 }

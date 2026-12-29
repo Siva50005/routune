@@ -20,7 +20,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routune.app.R
 import com.routune.app.domain.model.ProviderId
-import com.routune.app.maps.MapStatus
+import com.routune.app.maps.MapKind
 import com.routune.app.music.spotify.SpotifyState
 import com.routune.app.presentation.components.BackHeader
 import com.routune.app.presentation.components.ContentCard
@@ -176,31 +176,11 @@ private fun SpotifyLiveCard(state: SpotifyState, onConnect: () -> Unit, onDiscon
 }
 
 @Composable
-private fun MapCard(status: MapStatus, modifier: Modifier) {
+private fun MapCard(kind: MapKind, modifier: Modifier) {
     ContentCard(modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-            CardHead(
-                R.drawable.ic_map, stringResource(R.string.google_maps), statusText(status), status == MapStatus.READY,
-            )
-            Body(
-                stringResource(
-                    when (status) {
-                        MapStatus.READY -> R.string.map_ready_text
-                        MapStatus.NO_KEY -> R.string.map_no_key_text
-                        MapStatus.NO_PLAY_SERVICES -> R.string.map_no_play_services_text
-                    },
-                ),
-            )
-            if (status == MapStatus.NO_KEY) {
-                val name = LocalContext.current.packageName
-                SelectionContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                        stringArrayResource(R.array.map_steps).forEachIndexed { i, step ->
-                            Body(stringResource(R.string.numbered, i + 1, step.replace("{package}", name)))
-                        }
-                    }
-                }
-            }
+            CardHead(R.drawable.ic_map, mapName(kind), stringResource(R.string.map_ready), isGood = true)
+            Body(stringResource(if (kind == MapKind.GOOGLE) R.string.map_google_text else R.string.map_streets_text))
         }
     }
 }

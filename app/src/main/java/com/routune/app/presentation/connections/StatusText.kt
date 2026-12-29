@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import com.routune.app.R
-import com.routune.app.maps.MapStatus
+import com.routune.app.maps.MapKind
 import com.routune.app.music.spotify.SpotifyProblem
 import com.routune.app.music.spotify.SpotifyState
 import com.routune.app.presentation.theme.LocalPalette
@@ -29,13 +29,8 @@ fun statusColor(status: PlayerStatus): Color = when (status) {
 }
 
 @Composable
-fun statusText(status: MapStatus): String = stringResource(
-    when (status) {
-        MapStatus.READY -> R.string.map_ready
-        MapStatus.NO_KEY -> R.string.map_no_key
-        MapStatus.NO_PLAY_SERVICES -> R.string.map_no_play_services
-    },
-)
+fun mapName(kind: MapKind): String =
+    stringResource(if (kind == MapKind.GOOGLE) R.string.google_maps else R.string.open_street_map)
 
 @Composable
 fun statusText(state: SpotifyState): String = stringResource(

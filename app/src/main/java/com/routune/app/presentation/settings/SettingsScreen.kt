@@ -58,6 +58,7 @@ import com.routune.app.presentation.components.formatBytes
 import com.routune.app.presentation.components.providerName
 import com.routune.app.presentation.connections.LocationAccess
 import com.routune.app.presentation.connections.PlayerStatus
+import com.routune.app.presentation.connections.mapName
 import com.routune.app.presentation.connections.statusText
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.Space
@@ -194,7 +195,7 @@ fun SettingsScreen(
                     onClick = onOpenConnections,
                 )
                 SettingRow(
-                    R.drawable.ic_map, stringResource(R.string.google_maps), statusText(connections.map),
+                    R.drawable.ic_map, mapName(connections.map), stringResource(R.string.map_ready),
                     onClick = onOpenConnections,
                 )
                 SettingRow(R.drawable.ic_help, stringResource(R.string.help_title), onClick = onOpenHelp)

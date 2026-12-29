@@ -4,7 +4,8 @@
 |---|---|---|---|
 | Media sessions (Spotify, YouTube Music) | Yes | Yes | Notification access |
 | Spotify App Remote | No, live display and controls only | **Never** | Client ID, Spotify Premium for the developer account |
-| Google Maps | | | API key |
+| OpenStreetMap | | | Nothing |
+| Google Maps, instead of it | | | API key |
 
 ## Media sessions
 
@@ -62,11 +63,18 @@ These are readings of the [terms](https://developer.spotify.com/terms) and [poli
 - They restrict features and names that resemble Spotify Wrapped. The app says "Journey" and "recap" on screen. Keep "Wrap" out of the store listing.
 - More than 5 users needs Spotify's approval.
 
-## Google Maps
+## Maps
 
-`JourneyMap` is used everywhere a map appears. It shows Google Maps when the build has a key and the phone has Play services, and Routune's own drawing otherwise. Both take the same route, songs and animation, so no screen needs to know which it got.
+`JourneyMap` is used everywhere a map appears, and picks what is underneath:
 
-The shared picture never contains Google's map, which its terms don't allow. It uses the drawn route.
+- **OpenStreetMap**, normally. [MapLibre Native](https://github.com/maplibre/maplibre-native) 13.9.0 (its default build, which needs Vulkan; without it the route keeps the plain background) draws tiles from [OpenFreeMap](https://openfreemap.org), which is free, needs no key and has [terms](https://openfreemap.org/tos/) but no guarantee of being available. Any server with the OpenMapTiles layers can replace it: change `HOST` in `scripts/make-map-styles.py`.
+- **Google Maps**, when the build has a key and the phone has Play services.
+
+`StreetMap` is only the ground. The route, the covers and the camera belong to `DrawnJourneyMap`, which moves the streets along. That keeps the animation the same with and without a connection.
+
+The two styles in `app/src/main/assets/map` are generated from OSM Liberty. Edit the script and not the files. The credit on the map is a licence condition and must stay visible.
+
+The shared picture has no map tiles. It uses the drawn route.
 
 ## Not yet tried live
 
