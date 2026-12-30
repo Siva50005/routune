@@ -2,6 +2,12 @@ package com.routune.app.domain.model
 
 enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
+/** Fewer position checks. AUTO begins once a journey has been recorded for an hour. */
+enum class BatterySaver { OFF, AUTO, ON }
+
+/** What the colours along the route stand for. */
+enum class RouteColour { PLAIN, SPEED, SONG, ARTIST }
+
 enum class MusicMode { AUTOMATIC, MANUAL_ONLY }
 
 data class UserSettings(
@@ -10,6 +16,12 @@ data class UserSettings(
     val theme: ThemeMode = ThemeMode.DARK,
     val samplingIntervalS: Int = DEFAULT_INTERVAL_S,
     val minMoveM: Int = DEFAULT_MIN_MOVE_M,
+    val batterySaver: BatterySaver = BatterySaver.OFF,
+    /** The last choice, offered again for the next journey. */
+    val travelType: TravelType? = null,
+    val routeColour: RouteColour = RouteColour.PLAIN,
+    /** Off until the user turns it on, because it sends a rough position to a weather service. */
+    val weatherEnabled: Boolean = false,
     val musicMode: MusicMode = MusicMode.AUTOMATIC,
     /** Wins when two players are playing at once. */
     val preferredProvider: ProviderId? = null,

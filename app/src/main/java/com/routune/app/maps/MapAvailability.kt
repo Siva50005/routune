@@ -22,16 +22,18 @@ enum class MapKind {
 /** Google Maps when this build has a key and the phone can show it, and OpenStreetMap otherwise. */
 @Singleton
 class MapAvailability @Inject constructor(@ApplicationContext private val context: Context) {
+    /** MapLibre draws with Vulkan, which nearly every phone with Android 10 has. */
+    val hasStreets: Boolean by lazy {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, VULKAN_1_0)
+    }
+
     val kind: MapKind by lazy {
         val hasKey = BuildConfig.MAPS_API_KEY.isNotBlank() && !BuildConfig.MAPS_API_KEY.startsWith("DEFAULT")
         val hasPlayServices = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) ==
             ConnectionResult.SUCCESS
-        // MapLibre draws with Vulkan, which nearly every phone with Android 10 has.
-        val hasVulkan =
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, VULKAN_1_0)
         when {
             hasKey && hasPlayServices -> MapKind.GOOGLE
-            hasVulkan -> MapKind.STREETS
+            hasStreets -> MapKind.STREETS
             else -> MapKind.PLAIN
         }
     }

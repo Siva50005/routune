@@ -67,6 +67,7 @@ import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.PlaybackEvent
 import com.routune.app.domain.model.ProviderId
 import com.routune.app.location.GpsState
+import com.routune.app.domain.usecase.RouteRun
 import com.routune.app.maps.JourneyMap
 import com.routune.app.maps.MapFocus
 import com.routune.app.maps.MapSong
@@ -171,7 +172,7 @@ fun ActiveJourneyScreen(state: ActiveUiState, now: () -> Long, actions: ActiveAc
         }
         val route = state.route
         JourneyMap(
-            lines = { route.lines },
+            lines = { route.lines.map { RouteRun(it) } },
             focus = when {
                 showsAll -> MapFocus.Fit(route.lines.flatten())
                 route.here != null -> MapFocus.Place(route.here, NEARBY_M)
@@ -192,7 +193,7 @@ fun ActiveJourneyScreen(state: ActiveUiState, now: () -> Long, actions: ActiveAc
             GlassSurface(null, shape = CircleShape) {
                 RoundIconButton(R.drawable.ic_arrow_back, stringResource(R.string.action_back), actions.back)
             }
-            StatusPill(journey.status, state.gps)
+            StatusPill(journey.status, state.gps, state.savesBattery)
             GlassSurface(null, shape = CircleShape) {
                 RoundIconButton(
                     if (showsAll) R.drawable.ic_my_location else R.drawable.ic_route,
@@ -258,7 +259,7 @@ fun ActiveJourneyScreen(state: ActiveUiState, now: () -> Long, actions: ActiveAc
 }
 
 @Composable
-private fun StatusPill(status: JourneyStatus, gps: GpsState) {
+private fun StatusPill(status: JourneyStatus, gps: GpsState, savesBattery: Boolean) {
     val palette = LocalPalette.current
     val colors = MaterialTheme.colorScheme
     val isRecording = status == JourneyStatus.RECORDING
@@ -293,6 +294,12 @@ private fun StatusPill(status: JourneyStatus, gps: GpsState) {
         ) {
             Box(Modifier.size(9.dp).graphicsLayer { alpha = pulse?.value ?: 1f }.background(color, CircleShape))
             Text(text, style = MaterialTheme.typography.titleSmall)
+            if (isRecording && savesBattery) {
+                Icon(
+                    painterResource(R.drawable.ic_battery_saver), stringResource(R.string.battery_saver_on),
+                    Modifier.size(17.dp), tint = palette.success,
+                )
+            }
         }
     }
 }

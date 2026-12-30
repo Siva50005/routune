@@ -14,6 +14,9 @@ import com.routune.app.data.database.RoutuneDatabase
 import com.routune.app.data.preferences.DataStoreSettingsRepository
 import com.routune.app.data.repository.RoomJourneyRepository
 import com.routune.app.data.repository.RoomProviderRepository
+import com.routune.app.data.weather.HttpText
+import com.routune.app.data.weather.OpenMeteoWeather
+import com.routune.app.data.weather.PlainHttpText
 import com.routune.app.domain.TimeSource
 import com.routune.app.domain.repository.JourneyRepository
 import com.routune.app.domain.repository.ProviderRepository
@@ -21,6 +24,7 @@ import com.routune.app.domain.repository.RecordingRepository
 import com.routune.app.domain.repository.SettingsRepository
 import com.routune.app.domain.usecase.DiscardJourney
 import com.routune.app.domain.usecase.RecordingSession
+import com.routune.app.domain.usecase.WeatherSource
 import com.routune.app.location.AndroidServiceLauncher
 import com.routune.app.location.FusedLocationSource
 import com.routune.app.location.JourneyTracker
@@ -58,6 +62,8 @@ abstract class AppModule {
     @Binds abstract fun launcher(impl: AndroidServiceLauncher): ServiceLauncher
     @Binds abstract fun locations(impl: FusedLocationSource): LocationSource
     @Binds abstract fun musicPermission(impl: MusicAccess): MusicPermission
+    @Binds abstract fun weather(impl: OpenMeteoWeather): WeatherSource
+    @Binds abstract fun http(impl: PlainHttpText): HttpText
     @Binds abstract fun spotifyLive(impl: AppRemoteSpotifyLive): SpotifyLive
 
     @Binds @IntoSet

@@ -67,6 +67,7 @@ import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.JourneySummary
 import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.ProviderId
+import com.routune.app.domain.model.TravelType
 import com.routune.app.maps.RoutePreview
 import com.routune.app.presentation.components.ConfirmSheet
 import com.routune.app.presentation.components.ContentCard
@@ -77,6 +78,7 @@ import com.routune.app.presentation.components.PrimaryButton
 import com.routune.app.presentation.components.ScrollScreen
 import com.routune.app.presentation.components.SectionTitle
 import com.routune.app.presentation.components.StatRow
+import com.routune.app.presentation.components.TravelTypePicker
 import com.routune.app.presentation.components.defaultTitle
 import com.routune.app.presentation.components.entrance
 import com.routune.app.presentation.components.formatDate
@@ -182,6 +184,7 @@ fun HomeRoute(
         onOpenActive = onOpenActive,
         onOpenJourney = onOpenJourney,
         onOpenConnections = onOpenConnections,
+        onTravelType = viewModel::setTravelType,
     )
 
     val dismiss = { hurdle = null }
@@ -231,6 +234,7 @@ fun HomeScreen(
     onOpenJourney: (String) -> Unit,
     onOpenConnections: () -> Unit,
     modifier: Modifier = Modifier,
+    onTravelType: (TravelType?) -> Unit = {},
 ) {
     val context = LocalContext.current
     if (state.isLoading) return
@@ -250,7 +254,7 @@ fun HomeScreen(
             Box(Modifier.entrance(1)) {
                 val open = state.open
                 if (open == null) {
-                    StartHero(state.action.isBusy, onStart)
+                    StartHero(state.action.isBusy, state.settings.travelType, onTravelType, onStart)
                 } else {
                     OpenJourneyCard(open, state.nowMs, state.action.isBusy, onStart, onOpenActive)
                 }
@@ -297,7 +301,7 @@ private fun greeting(state: HomeUiState): String {
 
 /** The one thing this screen is for. */
 @Composable
-private fun StartHero(isBusy: Boolean, onStart: () -> Unit) {
+private fun StartHero(isBusy: Boolean, travelType: TravelType?, onTravelType: (TravelType?) -> Unit, onStart: () -> Unit) {
     val palette = LocalPalette.current
     val haptics = LocalHapticFeedback.current
     val press = rememberPress()
@@ -365,6 +369,7 @@ private fun StartHero(isBusy: Boolean, onStart: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        TravelTypePicker(travelType, onTravelType, Modifier.padding(top = Space.l))
     }
 }
 

@@ -3,6 +3,7 @@ package com.routune.app.domain.usecase
 import com.routune.app.domain.TimeSource
 import com.routune.app.domain.model.Journey
 import com.routune.app.domain.model.JourneyStatus
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.repository.RecordingRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,9 +42,9 @@ class JourneyLifecycle @Inject constructor(
 ) {
     private val mutex = Mutex()
 
-    suspend fun start(): StartResult = mutex.withLock {
+    suspend fun start(travelType: TravelType? = null): StartResult = mutex.withLock {
         recording.openJourney()?.let { return StartResult.AlreadyOpen(it.id) }
-        val journey = recording.create(time.wallMs(), time.zoneId())
+        val journey = recording.create(time.wallMs(), time.zoneId(), travelType)
         if (session.launch()) {
             StartResult.Started(journey.id)
         } else {

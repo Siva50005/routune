@@ -54,6 +54,11 @@ class JourneyTracker @Inject constructor(
     private val gpsState = MutableStateFlow(GpsState.SEARCHING)
     val gps: StateFlow<GpsState> = gpsState.asStateFlow()
 
+    private val saving = MutableStateFlow(false)
+
+    /** True while the position is checked less often to spare the battery. */
+    val savesBattery: StateFlow<Boolean> = saving.asStateFlow()
+
     private var job: Job? = null
 
     override fun launch(): Boolean = launcher.launch().also { attached.value = it }
@@ -90,7 +95,7 @@ class JourneyTracker @Inject constructor(
 
     private suspend fun recordRoute(journey: Journey, clock: SessionClock) {
         try {
-            route.record(journey, clock, gpsState, onPointSaved = { placeSongs(journey.id) })
+            route.record(journey, clock, gpsState, saving, onPointSaved = { placeSongs(journey.id) })
         } catch (e: SecurityException) {
             // Location was turned off for Routune while it was recording. Music is still worth keeping.
             Log.w(TAG, "Location is no longer allowed")

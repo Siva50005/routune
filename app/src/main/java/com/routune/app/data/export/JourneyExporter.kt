@@ -36,12 +36,25 @@ data class ExportJourney(
     val distanceM: Double,
     val pausedMs: Long,
     val isDemo: Boolean,
+    /** CAR, BIKE, WALK or TRAIN, or null when the user didn't say. */
+    val travelType: String?,
+    val weather: List<ExportWeather>,
     val points: List<ExportPoint>,
     val songs: List<ExportSong>,
 )
 
 @Serializable
 data class ExportPoint(val time: String, val latitude: Double, val longitude: Double, val accuracyM: Float, val segment: Int)
+
+@Serializable
+data class ExportWeather(
+    val time: String,
+    val temperatureC: Double,
+    val condition: String?,
+    val isDay: Boolean,
+    val precipitationMm: Double?,
+    val windKmh: Double?,
+)
 
 @Serializable
 data class ExportSong(
@@ -124,6 +137,10 @@ class JourneyExporter @Inject constructor(
         distanceM = journey.distanceM,
         pausedMs = journey.pausedMs,
         isDemo = journey.isDemo,
+        travelType = journey.travelType?.name,
+        weather = weather.map {
+            ExportWeather(iso(it.timeMs), it.temperatureC, it.condition?.name, it.isDay, it.precipitationMm, it.windKmh)
+        },
         points = points.map { ExportPoint(iso(it.timeMs), it.latitude, it.longitude, it.accuracyM, it.segment) },
         songs = plays.map { play ->
             ExportSong(

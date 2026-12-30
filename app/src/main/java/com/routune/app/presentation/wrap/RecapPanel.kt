@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -68,20 +71,18 @@ import com.routune.app.presentation.components.formatDuration
 import com.routune.app.presentation.components.formatLongDate
 import com.routune.app.presentation.components.formatSpeed
 import com.routune.app.presentation.components.formatTime
+import com.routune.app.presentation.components.icon
+import com.routune.app.presentation.components.phrase
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.Space
 import com.routune.app.presentation.theme.tabular
 
-private const val HEADER_ITEMS = 3
-
 /** Act three: the soundtrack and the numbers, in step with the map above. */
 @Composable
 internal fun RecapPanel(
+    state: RecapUiState,
     recap: Recap,
-    selectedPlayId: String?,
-    onSelect: (String?) -> Unit,
-    onRemove: (String) -> Unit,
-    onShare: () -> Unit,
+    actions: RecapActions,
     onPlay: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -90,11 +91,15 @@ internal fun RecapPanel(
     val journey = recap.journey
     val stats = recap.stats
     val list = rememberLazyListState()
+    val selectedPlayId = state.selectedPlayId
+    val hasTrips = state.tripsOnRoute > 1
+    val hasWeather = recap.details.weather.isNotEmpty()
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(selectedPlayId) {
         val index = recap.plays.indexOfFirst { it.id == selectedPlayId }
-        if (index >= 0) list.animateScrollToItem(index + HEADER_ITEMS, scrollOffset = -120)
+        val above = 3 + listOf(recap.hasRoute, hasTrips, hasWeather).count { it }
+        if (index >= 0) list.animateScrollToItem(index + above, scrollOffset = -120)
     }
 
     val shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
@@ -138,11 +143,21 @@ internal fun RecapPanel(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                            journey.travelType?.let { type ->
+                                Row(
+                                    Modifier.padding(top = Space.xs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Space.xs),
+                                ) {
+                                    Icon(painterResource(type.icon), null, Modifier.size(17.dp), tint = palette.warm)
+                                    Text(stringResource(type.phrase), style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
                         }
                         RoundIconButton(
                             R.drawable.ic_share,
                             stringResource(R.string.action_share),
-                            onShare,
+                            actions.openShare,
                             background = MaterialTheme.colorScheme.surfaceContainerHigh,
                         )
                     }
@@ -159,6 +174,19 @@ internal fun RecapPanel(
                                 stringResource(R.string.action_relive), onPlay, Modifier.fillMaxWidth(), R.drawable.ic_play,
                             )
                         }
+                    }
+                }
+                if (recap.hasRoute) {
+                    item(key = "colours") { RouteColourCard(recap, actions.setColour, Modifier.wide().padding(bottom = Space.l)) }
+                }
+                if (hasTrips) {
+                    item(key = "trips") {
+                        RouteTripsCard(state.tripsOnRoute, actions.openRouteSongs, Modifier.wide().padding(bottom = Space.l))
+                    }
+                }
+                if (hasWeather) {
+                    item(key = "weather") {
+                        WeatherCard(recap.details.weather, journey.zoneId, Modifier.wide().padding(bottom = Space.l))
                     }
                 }
                 item(key = "soundtrack") {
@@ -181,13 +209,19 @@ internal fun RecapPanel(
                         isFirst = i == 0,
                         isLast = i == recap.plays.lastIndex,
                         isSelected = play.id == selectedPlayId,
+                        shade = recap.route.shadeByPlay[play.id]?.let(palette::color),
                         zoneId = journey.zoneId,
-                        onClick = { onSelect(play.id) },
+                        onClick = { actions.select(play.id) },
                         onRemove = { removing = play.id },
                         modifier = Modifier.wide().entrance(i),
                     )
                 }
                 item(key = "stats") { Numbers(stats, Modifier.wide().padding(top = Space.xl)) }
+                if (!hasWeather && !journey.isDemo && recap.routePoints.isNotEmpty()) {
+                    item(key = "weather-offer") {
+                        WeatherOffer(state.weather, actions, Modifier.wide().padding(top = Space.xl))
+                    }
+                }
             }
         }
     }
@@ -195,7 +229,7 @@ internal fun RecapPanel(
     removing?.let { id ->
         ConfirmSheet(
             stringResource(R.string.remove_song_title), stringResource(R.string.remove_song_text),
-            stringResource(R.string.action_remove), { removing = null; onRemove(id) }, { removing = null },
+            stringResource(R.string.action_remove), { removing = null; actions.removeSong(id) }, { removing = null },
             isDestructive = true,
         )
     }
@@ -210,6 +244,8 @@ private fun TimelineRow(
     isFirst: Boolean,
     isLast: Boolean,
     isSelected: Boolean,
+    /** The song's colour on the map, when the route is coloured by song or artist. */
+    shade: Color?,
     zoneId: String,
     onClick: () -> Unit,
     onRemove: () -> Unit,
@@ -237,13 +273,13 @@ private fun TimelineRow(
             }
             Box(
                 Modifier
-                    .background(if (isSelected) palette.actionStart else palette.cardRaised, CircleShape)
+                    .background(shade ?: if (isSelected) palette.actionStart else palette.cardRaised, CircleShape)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(
                     number.toString(),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected) Color.White else colors.onSurface,
+                    color = if (shade != null) palette.onRoute else if (isSelected) Color.White else colors.onSurface,
                 )
             }
         }

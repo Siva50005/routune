@@ -26,6 +26,30 @@ data class JourneyEntity(
     @ColumnInfo(name = "is_demo") val isDemo: Boolean,
     /** A few dozen encoded points for the thumbnail, so a list never loads whole routes. Written on finish. */
     @ColumnInfo(name = "preview_route") val previewRoute: String? = null,
+    @ColumnInfo(name = "travel_type") val travelType: String? = null,
+)
+
+/** The weather at a few moments of a journey. */
+@Entity(
+    tableName = "weather_samples",
+    primaryKeys = ["journey_id", "time_ms"],
+    foreignKeys = [
+        ForeignKey(
+            entity = JourneyEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["journey_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class WeatherSampleEntity(
+    @ColumnInfo(name = "journey_id") val journeyId: String,
+    @ColumnInfo(name = "time_ms") val timeMs: Long,
+    @ColumnInfo(name = "temperature_c") val temperatureC: Double,
+    val condition: String?,
+    @ColumnInfo(name = "is_day") val isDay: Boolean,
+    @ColumnInfo(name = "precipitation_mm") val precipitationMm: Double?,
+    @ColumnInfo(name = "wind_kmh") val windKmh: Double?,
 )
 
 @Entity(

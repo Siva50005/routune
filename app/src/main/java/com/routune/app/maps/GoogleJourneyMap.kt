@@ -36,6 +36,7 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import com.routune.app.R
 import com.routune.app.domain.model.GeoPoint
+import com.routune.app.domain.usecase.RouteRun
 import com.routune.app.domain.usecase.lerp
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.LocalReduceMotion
@@ -46,7 +47,7 @@ private fun GeoPoint.latLng() = LatLng(latitude, longitude)
 
 @Composable
 internal fun GoogleJourneyMap(
-    lines: () -> List<List<GeoPoint>>,
+    lines: () -> List<RouteRun>,
     focus: MapFocus,
     modifier: Modifier,
     contentPadding: PaddingValues,
@@ -89,11 +90,12 @@ internal fun GoogleJourneyMap(
         onMapLoaded = { isLoaded = true },
     ) {
         val width = with(density) { 5.dp.toPx() }
-        drawn.filter { it.size > 1 }.forEach { line ->
-            val points = line.map { it.latLng() }
-            RouteStroke(points, palette.routeStart.copy(alpha = 0.14f), width * 4)
-            RouteStroke(points, palette.routeStart.copy(alpha = 0.28f), width * 2.2f)
-            RouteStroke(points, palette.routeStart, width)
+        drawn.filter { it.points.size > 1 }.forEach { run ->
+            val points = run.points.map { it.latLng() }
+            val color = run.shade?.let(palette::color) ?: palette.routeStart
+            RouteStroke(points, color.copy(alpha = 0.14f), width * 4)
+            RouteStroke(points, color.copy(alpha = 0.28f), width * 2.2f)
+            RouteStroke(points, color, width)
         }
         start?.let { point ->
             MarkerComposable(state = rememberUpdatedMarkerState(point.latLng()), anchor = Centre) { EndMarker(isStart = true) }

@@ -67,6 +67,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routune.app.R
 import com.routune.app.domain.model.PlaybackEvent
+import com.routune.app.domain.model.RouteColour
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.usecase.RouteReplay
 import com.routune.app.maps.JourneyMap
 import com.routune.app.maps.MapFocus
@@ -83,11 +85,14 @@ import com.routune.app.presentation.components.RoutuneSheet
 import com.routune.app.presentation.components.SecondaryButton
 import com.routune.app.presentation.components.SheetHeading
 import com.routune.app.presentation.components.SwitchRow
+import com.routune.app.presentation.components.TravelTypePicker
 import com.routune.app.presentation.components.defaultTitle
 import com.routune.app.presentation.components.formatDistance
 import com.routune.app.presentation.components.formatDuration
 import com.routune.app.presentation.components.formatLongDate
 import com.routune.app.presentation.components.formatTime
+import com.routune.app.presentation.components.formatWeather
+import com.routune.app.presentation.components.phrase
 import com.routune.app.presentation.theme.GlassSurface
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.LocalReduceMotion
@@ -99,7 +104,7 @@ import kotlinx.coroutines.delay
 enum class RecapPhase { INTRO, REVEAL, EXPLORE }
 
 @Composable
-fun RecapRoute(viewModel: RecapViewModel, playsOnOpen: Boolean, onClose: () -> Unit) {
+fun RecapRoute(viewModel: RecapViewModel, playsOnOpen: Boolean, onClose: () -> Unit, onOpenRouteSongs: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(state.isDeleted) { if (state.isDeleted) onClose() }
@@ -115,6 +120,14 @@ fun RecapRoute(viewModel: RecapViewModel, playsOnOpen: Boolean, onClose: () -> U
             openShare = viewModel::openShare,
             closeShare = viewModel::closeShare,
             setHideEnds = viewModel::setHideEnds,
+            setTravelType = viewModel::setTravelType,
+            setColour = viewModel::setColour,
+            turnOnWeather = viewModel::turnOnWeather,
+            retryWeather = viewModel::retryWeather,
+            openRouteSongs = onOpenRouteSongs,
+            showVideo = viewModel::showVideo,
+            makeVideo = viewModel::makeVideo,
+            saveVideo = viewModel::saveVideo,
             share = { viewModel.shareIntent()?.let(context::startActivity) },
         ),
     )
@@ -129,6 +142,14 @@ class RecapActions(
     val openShare: () -> Unit = {},
     val closeShare: () -> Unit = {},
     val setHideEnds: (Boolean) -> Unit = {},
+    val setTravelType: (TravelType?) -> Unit = {},
+    val setColour: (RouteColour) -> Unit = {},
+    val turnOnWeather: () -> Unit = {},
+    val retryWeather: () -> Unit = {},
+    val openRouteSongs: () -> Unit = {},
+    val showVideo: (Boolean) -> Unit = {},
+    val makeVideo: () -> Unit = {},
+    val saveVideo: () -> Unit = {},
     val share: () -> Unit = {},
 )
 
@@ -228,11 +249,9 @@ fun RecapScreen(
             exit = slideOutVertically { it } + fadeOut(),
         ) {
             RecapPanel(
+                state = state,
                 recap = recap,
-                selectedPlayId = state.selectedPlayId,
-                onSelect = actions.select,
-                onRemove = actions.removeSong,
-                onShare = actions.openShare,
+                actions = actions,
                 onPlay = if (canPlay) {
                     {
                         actions.select(null)
@@ -281,6 +300,8 @@ fun RecapScreen(
     when (sheet) {
         RecapSheet.MENU -> RoutuneSheet({ sheet = null }) {
             SheetHeading(name)
+            Text(stringResource(R.string.travel_change), style = MaterialTheme.typography.titleSmall)
+            TravelTypePicker(journey.travelType, actions.setTravelType, Modifier.align(Alignment.CenterHorizontally))
             SecondaryButton(
                 stringResource(R.string.action_share), { sheet = null; actions.openShare() },
                 Modifier.fillMaxWidth(), R.drawable.ic_share,
@@ -302,7 +323,7 @@ fun RecapScreen(
         )
         null -> Unit
     }
-    state.share?.let { ShareSheet(it, actions.setHideEnds, actions.share, actions.closeShare) }
+    state.share?.let { ShareSheet(it, actions) }
 }
 
 @Composable
@@ -369,6 +390,16 @@ private fun Intro(recap: Recap, onContinue: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (journey.isDemo) DemoBadge()
+                }
+                val extra = listOfNotNull(
+                    journey.travelType?.let { stringResource(it.phrase) }, formatWeather(context, recap.details.weather),
+                )
+                if (extra.isNotEmpty()) {
+                    Text(
+                        extra.joinToString(" · "),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Spacer(Modifier.height(Space.huge))
@@ -530,57 +561,6 @@ private fun SelectedSong(play: PlaybackEvent, zoneId: String) {
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ShareSheet(
-    state: ShareUiState,
-    onHideEnds: (Boolean) -> Unit,
-    onShare: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    RoutuneSheet(onDismiss) {
-        SheetHeading(stringResource(R.string.share_journey))
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .height(340.dp)
-                .widthIn(min = 192.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            val image = state.image
-            if (image != null) {
-                Image(
-                    remember(image) { image.bitmap.asImageBitmap() },
-                    contentDescription = stringResource(R.string.share_preview),
-                    Modifier.fillMaxHeight().graphicsLayer { alpha = if (state.isWorking) 0.5f else 1f },
-                )
-            } else if (state.failed) {
-                Text(stringResource(R.string.share_failed), Modifier.padding(Space.l), textAlign = TextAlign.Center)
-            } else {
-                CircularProgressIndicator()
-            }
-        }
-        SwitchRow(
-            title = stringResource(R.string.share_hide_ends),
-            text = stringResource(R.string.share_hide_ends_text),
-            isOn = state.hideEnds,
-            onChange = onHideEnds,
-        )
-        if (!state.hideEnds) {
-            Text(
-                stringResource(R.string.share_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = LocalPalette.current.warm,
-            )
-        }
-        PrimaryButton(
-            stringResource(R.string.action_share), onShare, Modifier.fillMaxWidth(), R.drawable.ic_share,
-            enabled = state.image != null && !state.isWorking,
-        )
     }
 }
 

@@ -16,6 +16,8 @@ import com.routune.app.domain.model.PlaybackEvent
 import com.routune.app.domain.model.RoutePoint
 import com.routune.app.domain.model.Totals
 import com.routune.app.domain.model.Track
+import com.routune.app.domain.model.TravelType
+import com.routune.app.domain.model.WeatherSample
 import com.routune.app.domain.repository.JourneyRepository
 import com.routune.app.domain.repository.RecordingRepository
 import com.routune.app.domain.usecase.simplify
@@ -46,8 +48,11 @@ class RoomJourneyRepository @Inject constructor(
     }.distinctUntilChanged()
 
     override fun observeDetails(journeyId: String): Flow<JourneyDetails?> =
-        combine(journeys.observe(journeyId), observeRoute(journeyId), observePlays(journeyId)) { journey, route, plays ->
-            journey?.let { JourneyDetails(it.toDomain(), route, plays) }
+        combine(
+            journeys.observe(journeyId), observeRoute(journeyId), observePlays(journeyId),
+            journeys.observeWeather(journeyId).distinctUntilChanged(),
+        ) { journey, route, plays, weather ->
+            journey?.let { JourneyDetails(it.toDomain(), route, plays, weather.map { sample -> sample.toDomain() }) }
         }.distinctUntilChanged()
 
     override fun observeRoute(journeyId: String): Flow<List<RoutePoint>> =
@@ -61,10 +66,25 @@ class RoomJourneyRepository @Inject constructor(
 
     override suspend fun details(journeyId: String): JourneyDetails? {
         val journey = journeys.get(journeyId) ?: return null
-        return JourneyDetails(journey.toDomain(), points(journeyId), music.plays(journeyId).map { it.toDomain() })
+        return JourneyDetails(
+            journey.toDomain(),
+            points(journeyId),
+            music.plays(journeyId).map { it.toDomain() },
+            journeys.weather(journeyId).map { it.toDomain() },
+        )
     }
 
     override suspend fun finishedIds(): List<String> = journeys.finishedIds()
+
+    override suspend fun setTravelType(journeyId: String, type: TravelType?) =
+        journeys.setTravelType(journeyId, type?.name)
+
+    override suspend fun saveWeather(journeyId: String, samples: List<WeatherSample>) =
+        journeys.replaceWeather(journeyId, samples.map { it.toEntity(journeyId) })
+
+    // In groups, because SQLite limits how many values one query may hold.
+    override suspend fun plays(journeyIds: List<String>): List<PlaybackEvent> =
+        journeyIds.chunked(500).flatMap { music.playsOf(it) }.map { it.toDomain() }
 
     override suspend fun rename(journeyId: String, title: String?) =
         journeys.rename(journeyId, title?.trim()?.takeIf { it.isNotEmpty() })
@@ -82,7 +102,7 @@ class RoomJourneyRepository @Inject constructor(
 
     override suspend fun openJourney(): Journey? = journeys.open()?.toDomain()
 
-    override suspend fun create(nowMs: Long, zoneId: String): Journey {
+    override suspend fun create(nowMs: Long, zoneId: String, travelType: TravelType?): Journey {
         val journey = Journey(
             id = UUID.randomUUID().toString(),
             title = null,
@@ -96,6 +116,7 @@ class RoomJourneyRepository @Inject constructor(
             lastAliveMs = nowMs,
             segment = 0,
             isDemo = false,
+            travelType = travelType,
         )
         return journeys.openOrInsert(journey.toEntity()).toDomain()
     }

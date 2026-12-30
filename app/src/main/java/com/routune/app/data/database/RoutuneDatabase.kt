@@ -14,8 +14,9 @@ import kotlinx.coroutines.CoroutineDispatcher
         TrackEntity::class,
         PlaybackEventEntity::class,
         MusicProviderEntity::class,
+        WeatherSampleEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class RoutuneDatabase : RoomDatabase() {
@@ -30,7 +31,7 @@ abstract class RoutuneDatabase : RoomDatabase() {
             Room.databaseBuilder<RoutuneDatabase>(context, FILE_NAME)
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(io)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

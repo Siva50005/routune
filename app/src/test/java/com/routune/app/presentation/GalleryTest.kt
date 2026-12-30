@@ -1,23 +1,36 @@
 package com.routune.app.presentation
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.core.graphics.createBitmap
+import com.google.common.truth.Truth.assertThat
 import com.routune.app.R
 import com.routune.app.data.artwork.ArtworkStore
 import com.routune.app.data.export.ShareCardMaker
-import com.routune.app.data.export.ShareCardOptions
+import com.routune.app.data.export.ShareOptions
+import com.routune.app.data.video.VideoScenes
 import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.ProviderCapability
 import com.routune.app.domain.model.ProviderId
+import com.routune.app.domain.model.RouteColour
 import com.routune.app.domain.model.ThemeMode
 import com.routune.app.domain.model.Totals
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.model.UserSettings
+import com.routune.app.domain.model.WeatherCondition
+import com.routune.app.domain.model.WeatherSample
+import com.routune.app.domain.usecase.routeHistory
 import com.routune.app.domain.usecase.toLines
 import com.routune.app.location.GpsState
 import com.routune.app.presentation.activetrip.ActiveActions
@@ -41,11 +54,16 @@ import com.routune.app.presentation.wrap.RecapActions
 import com.routune.app.presentation.wrap.RecapPhase
 import com.routune.app.presentation.wrap.RecapScreen
 import com.routune.app.presentation.wrap.RecapUiState
+import com.routune.app.presentation.wrap.RouteSongsScreen
+import com.routune.app.presentation.wrap.RouteSongsUiState
+import com.routune.app.presentation.wrap.ShareUiState
+import com.routune.app.presentation.wrap.VideoState
 import com.routune.app.testing.MINUTE
 import com.routune.app.testing.T0
 import com.routune.app.testing.journey
 import com.routune.app.testing.sampleDetails
 import com.routune.app.testing.toSummary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -84,7 +102,7 @@ class GalleryTest : ScreenTest() {
     @Composable
     private fun Home() = HomeScreen(
         HomeUiState(
-            isLoading = false, nowMs = T0, zoneId = "Asia/Kolkata", settings = UserSettings(displayName = "Asha"),
+            isLoading = false, nowMs = T0, zoneId = "Asia/Kolkata", settings = UserSettings(displayName = "Asha", travelType = TravelType.CAR),
             totals = Totals(12, 184_300.0, 21_600_000), recent = details.toSummary(), connections = connections,
         ),
         {}, {}, {}, {},
@@ -165,6 +183,78 @@ class GalleryTest : ScreenTest() {
     @Test fun explore() = capture("recap-explore") { Explore() }
     @Test fun exploreSelected() = capture("recap-selected") { Explore(2) }
     @Test fun exploreLight() = capture("recap-explore-light", ThemeMode.LIGHT) { Explore(1) }
+    private val weathered = details.copy(
+        journey = details.journey.copy(travelType = TravelType.CAR),
+        weather = listOf(
+            WeatherSample(T0, 23.6, WeatherCondition.CLEAR, true, 0.0, 6.0),
+            WeatherSample(T0 + 60 * MINUTE, 26.2, WeatherCondition.PARTLY_CLOUDY, true, 0.0, 9.0),
+            WeatherSample(T0 + 120 * MINUTE, 25.1, WeatherCondition.RAIN, true, 2.4, 14.0),
+        ),
+    )
+
+    @Composable
+    private fun Coloured(colour: RouteColour) = RecapScreen(
+        RecapUiState(isLoading = false, recap = Recap(weathered, colour), tripsOnRoute = 4), RecapPhase.EXPLORE, RecapActions(),
+    )
+
+    @Test fun colourSpeed() = capture("recap-speed") { Coloured(RouteColour.SPEED) }
+    @Test fun colourSong() = capture("recap-song") { Coloured(RouteColour.SONG) }
+    @Test fun colourArtistLight() = capture("recap-artist-light", ThemeMode.LIGHT) { Coloured(RouteColour.ARTIST) }
+    @Test fun recapCards() {
+        show { Coloured(RouteColour.PLAIN) }
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text(R.string.weather_credit)))
+        save("recap-cards")
+    }
+    @Test fun weatherOffer() {
+        show { Explore() }
+        compose.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text(R.string.weather_turn_on)))
+        save("recap-weather-offer")
+    }
+    @Test fun recapMenu() {
+        show { Coloured(RouteColour.PLAIN) }
+        compose.onNodeWithContentDescription(text(R.string.journey_options)).performClick()
+        save("recap-menu")
+    }
+    @Test fun routeSongs() = capture("route-songs") {
+        val trips = List(4) { i ->
+            details.toSummary().let { it.copy(journey = it.journey.copy(id = "t$i", travelType = TravelType.CAR)) }
+        }
+        val plays = trips.flatMapIndexed { i, trip ->
+            details.plays.drop(i % 3).map { it.copy(id = "${it.id}-$i", journeyId = trip.journey.id) }
+        }
+        RouteSongsScreen(RouteSongsUiState(false, routeHistory(trips, plays)), {}, {})
+    }
+    @Test fun shareVideo() = capture("share-video") {
+        RecapScreen(
+            RecapUiState(
+                isLoading = false, recap = Recap(details),
+                share = ShareUiState(showsVideo = true, video = VideoState.Making(0.42f)),
+            ),
+            RecapPhase.EXPLORE, RecapActions(),
+        )
+    }
+
+    /** Moments of the video, without streets, since a test has no map engine. */
+    @Test fun videoFrames() {
+        val context = RuntimeEnvironment.getApplication()
+        val folder = File("build/reports/screens").apply { mkdirs() }
+        val scenes = VideoScenes(
+            context, ArtworkStore(context, Dispatchers.IO), weathered, ShareOptions(hideEnds = false, RouteColour.SONG),
+        )
+        assertThat(scenes.lengthMs).isAtMost(30_000)
+        mapOf("intro" to 1_500, "ride" to scenes.lengthMs / 2, "poster" to scenes.posterMs, "end" to scenes.lengthMs - 100)
+            .forEach { (name, at) ->
+                val frame = createBitmap(1_080, 1_920)
+                scenes.draw(Canvas(frame), at, null)
+                File(folder, "video-$name.png").outputStream().use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        // A journey without a route or songs still gives a video.
+        val empty = VideoScenes(
+            context, ArtworkStore(context, Dispatchers.IO), details.copy(points = emptyList(), plays = emptyList()),
+            ShareOptions(hideEnds = true),
+        )
+        (0..empty.lengthMs step 700).forEach { empty.draw(Canvas(createBitmap(1_080, 1_920)), it, null) }
+    }
     @Test fun journeys() = capture("journeys") { Journeys() }
     @Test fun journeysLight() = capture("journeys-light", ThemeMode.LIGHT) { Journeys() }
     @Test fun journeysEmpty() = capture("journeys-empty") {
@@ -179,7 +269,8 @@ class GalleryTest : ScreenTest() {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val maker = ShareCardMaker(context, ArtworkStore(context, dispatcher), dispatcher)
         listOf("share-card" to false, "share-card-private" to true).forEach { (name, hideEnds) ->
-            maker.create(details, ShareCardOptions(hideEnds))!!.file.copyTo(File("build/reports/screens/$name.png"), overwrite = true)
+            val colour = if (hideEnds) RouteColour.PLAIN else RouteColour.SONG
+            maker.create(weathered, ShareOptions(hideEnds, colour))!!.file.copyTo(File("build/reports/screens/$name.png"), overwrite = true)
         }
     }
     @Test fun onboarding() {

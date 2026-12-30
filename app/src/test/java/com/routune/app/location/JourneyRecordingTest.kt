@@ -3,10 +3,13 @@ package com.routune.app.location
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.collect.Range
 import com.google.common.truth.Truth.assertThat
+import com.routune.app.domain.model.BatterySaver
 import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.PlaySource
 import com.routune.app.domain.model.ProviderId
+import com.routune.app.domain.model.TravelType
+import com.routune.app.domain.usecase.SongsOfRoute
 import com.routune.app.domain.usecase.StartResult
 import com.routune.app.domain.usecase.distanceM
 import com.routune.app.testing.FakeDrive.Companion.north
@@ -324,5 +327,71 @@ class JourneyRecordingTest {
         val play = repository.details(id)!!.plays.single()
         assertThat(play.startedAtMs).isEqualTo(T0 + MINUTE)
         assertThat(repository.points(id).last().timeMs).isAtMost(T0 + 2 * MINUTE)
+    }
+
+    @Test
+    fun `the way of travelling is saved from the start and can be changed later`() = journeyTest {
+        lifecycle.start(TravelType.BIKE)
+        startService()
+        delay(5 * MINUTE)
+        val id = lifecycle.end()!!
+        assertThat(repository.details(id)!!.journey.travelType).isEqualTo(TravelType.BIKE)
+        repository.setTravelType(id, null)
+        assertThat(repository.details(id)!!.journey.travelType).isNull()
+    }
+
+    @Test
+    fun `battery saver asks less often, and the route has no gaps`() = journeyTest {
+        settings.update { it.copy(batterySaver = BatterySaver.ON) }
+        val id = begin()
+        delay(10 * MINUTE)
+        assertThat(drive.lastIntervalMs).isEqualTo(15_000)
+        assertThat(tracker.savesBattery.value).isTrue()
+        lifecycle.end()
+        val saved = repository.details(id)!!
+        assertThat(saved.points.size).isIn(39..42)
+        assertThat(saved.points.map { it.segment }.distinct()).hasSize(1)
+        assertThat(saved.journey.distanceM).isWithin(160.0).of(6_000.0)
+    }
+
+    @Test
+    fun `on long trips battery saver begins after an hour of recording`() = journeyTest {
+        settings.update { it.copy(batterySaver = BatterySaver.AUTO) }
+        val id = begin()
+        delay(58 * MINUTE)
+        assertThat(drive.lastIntervalMs).isEqualTo(5_000)
+        assertThat(tracker.savesBattery.value).isFalse()
+        delay(4 * MINUTE)
+        assertThat(drive.lastIntervalMs).isEqualTo(15_000)
+        assertThat(tracker.savesBattery.value).isTrue()
+        settings.update { it.copy(batterySaver = BatterySaver.OFF) }
+        delay(MINUTE)
+        assertThat(drive.lastIntervalMs).isEqualTo(5_000)
+        lifecycle.end()
+        assertThat(repository.details(id)!!.points.map { it.segment }.distinct()).hasSize(1)
+    }
+
+    @Test
+    fun `two trips the same way are one route, and a trip elsewhere is not`() = journeyTest {
+        val songs = SongsOfRoute(repository, coroutines)
+        val first = begin()
+        spotify.play("One", "Ada")
+        delay(10 * MINUTE)
+        lifecycle.end()
+        loseProcess()
+        assertThat(songs.observeTrips(first).first()).hasSize(1)
+        // The same ten minutes again: the simulated phone carries on north, so the points are written as they were.
+        val route = repository.points(first)
+        val second = repository.create(T0 + 60 * MINUTE, "UTC").id
+        route.forEach { repository.addPoint(second, it.copy(timeMs = it.timeMs + 60 * MINUTE), 50.0) }
+        repository.finish(second, T0 + 70 * MINUTE)
+        val third = repository.create(T0 + 120 * MINUTE, "UTC").id
+        route.forEach { repository.addPoint(third, it.copy(longitude = it.longitude + 0.2), 50.0) }
+        repository.finish(third, T0 + 130 * MINUTE)
+
+        val history = songs.observe(first).first()!!
+        assertThat(history.trips.map { it.journey.id }).containsExactly(second, first).inOrder()
+        assertThat(history.songs.single().track.title).isEqualTo("One")
+        assertThat(songs.observe("gone").first()).isNull()
     }
 }

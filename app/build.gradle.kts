@@ -16,8 +16,8 @@ android {
         applicationId = "com.routune.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
         // The Secrets plugin does not fill unit-test manifests, so give them a dummy value.
         manifestPlaceholders["MAPS_API_KEY"] = "DEFAULT_API_KEY"
         ndk {

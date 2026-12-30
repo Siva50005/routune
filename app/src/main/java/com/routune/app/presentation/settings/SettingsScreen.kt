@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.routune.app.BuildConfig
 import com.routune.app.R
+import com.routune.app.domain.model.BatterySaver
 import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.model.ThemeMode
@@ -52,8 +53,11 @@ import com.routune.app.presentation.components.PrimaryButton
 import com.routune.app.presentation.components.RoutuneSheet
 import com.routune.app.presentation.components.RoutuneTextField
 import com.routune.app.presentation.components.ScrollScreen
+import com.routune.app.presentation.components.Segments
 import com.routune.app.presentation.components.SettingRow
 import com.routune.app.presentation.components.SheetHeading
+import com.routune.app.presentation.components.SwitchRow
+import com.routune.app.presentation.components.WeatherCredit
 import com.routune.app.presentation.components.formatBytes
 import com.routune.app.presentation.components.providerName
 import com.routune.app.presentation.connections.LocationAccess
@@ -145,6 +149,21 @@ fun SettingsScreen(
                     UserSettings.MIN_MOVE_RANGE_M,
                 ) { value -> onChange { it.copy(minMoveM = value) } }
                 Note(stringResource(R.string.settings_tracking_note))
+                Choice(
+                    stringResource(R.string.settings_battery),
+                    BatterySaver.entries,
+                    settings.batterySaver,
+                    label = {
+                        stringResource(
+                            when (it) {
+                                BatterySaver.OFF -> R.string.battery_off
+                                BatterySaver.AUTO -> R.string.battery_auto
+                                BatterySaver.ON -> R.string.battery_always
+                            },
+                        )
+                    },
+                ) { chosen -> onChange { it.copy(batterySaver = chosen) } }
+                Note(stringResource(R.string.settings_battery_note))
                 SettingRow(
                     R.drawable.ic_my_location,
                     stringResource(R.string.settings_accuracy),
@@ -175,6 +194,16 @@ fun SettingsScreen(
                     label = { if (it == null) stringResource(R.string.preferred_none) else providerName(it) },
                 ) { chosen -> onChange { it.copy(preferredProvider = chosen) } }
                 Note(stringResource(R.string.settings_preferred_note))
+            }
+        }
+        item {
+            Group(R.string.settings_weather) {
+                SwitchRow(
+                    stringResource(R.string.weather_switch), stringResource(R.string.weather_switch_text),
+                    settings.weatherEnabled, { isOn -> onChange { it.copy(weatherEnabled = isOn) } },
+                    Modifier.padding(horizontal = Space.edge),
+                )
+                WeatherCredit(Modifier.padding(horizontal = Space.edge).padding(bottom = Space.m))
             }
         }
         item {
@@ -319,37 +348,12 @@ private fun <T> Choice(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    val palette = LocalPalette.current
-    val colors = MaterialTheme.colorScheme
     Column(
         Modifier.padding(horizontal = Space.edge, vertical = Space.m),
         verticalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
-        Row(
-            Modifier.fillMaxWidth().clip(CircleShape).background(palette.cardRaised).padding(Space.xs).selectableGroup(),
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selected
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .clip(CircleShape)
-                        .background(if (isSelected) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0f))
-                        .selectable(isSelected, role = Role.RadioButton) { onSelect(option) }
-                        .heightIn(min = 44.dp)
-                        .padding(horizontal = Space.s, vertical = Space.s),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label(option),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (isSelected) colors.onPrimaryContainer else colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-            }
-        }
+        Segments(options, selected, label, onSelect)
     }
 }
 

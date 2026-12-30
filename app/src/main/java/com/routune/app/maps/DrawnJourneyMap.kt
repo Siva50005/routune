@@ -33,7 +33,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.routune.app.R
 import com.routune.app.domain.model.GeoPoint
+import com.routune.app.domain.usecase.RouteRun
 import com.routune.app.presentation.theme.LocalPalette
 import com.routune.app.presentation.theme.LocalReduceMotion
 import com.routune.app.presentation.theme.RoutunePalette
@@ -79,7 +82,7 @@ private val CameraConverter = TwoWayConverter<Camera, AnimationVector3D>(
  */
 @Composable
 internal fun DrawnJourneyMap(
-    lines: () -> List<List<GeoPoint>>,
+    lines: () -> List<RouteRun>,
     focus: MapFocus,
     modifier: Modifier,
     contentPadding: PaddingValues,
@@ -203,13 +206,13 @@ internal fun DrawnJourneyMap(
                 }
             },
         ) {
-            val paths = lines().filter { it.size > 1 }.map { line ->
+            val paths = lines().filter { it.points.size > 1 }.map { run ->
                 Path().apply {
-                    line.forEachIndexed { i, point ->
+                    run.points.forEachIndexed { i, point ->
                         val at = toScreen(projection.project(point))
                         if (i == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y)
                     }
-                }
+                } to run.shade?.let(palette::color)
             }
             drawRoute(paths, palette)
         }
@@ -297,9 +300,14 @@ private fun DrawScope.drawGround(palette: RoutunePalette, camera: Camera, centre
 }
 
 /** Three strokes: a wide faint halo, a tighter one, and the bright line itself. */
-internal fun DrawScope.drawRoute(paths: List<Path>, palette: RoutunePalette, width: Float = 5.dp.toPx()) {
+internal fun DrawScope.drawRoute(
+    /** Each with its own colour, or null for the route's usual gradient. */
+    paths: List<Pair<Path, Color?>>,
+    palette: RoutunePalette,
+    width: Float = 5.dp.toPx(),
+) {
     if (paths.isEmpty()) return
-    val bounds = paths.map { it.getBounds() }.reduce { a, b ->
+    val bounds = paths.map { it.first.getBounds() }.reduce { a, b ->
         Rect(min(a.left, b.left), min(a.top, b.top), max(a.right, b.right), max(a.bottom, b.bottom))
     }
     // A gradient needs two different ends, which a perfectly still route doesn't have.
@@ -309,8 +317,10 @@ internal fun DrawScope.drawRoute(paths: List<Path>, palette: RoutunePalette, wid
         end = Offset(bounds.right + 1f, bounds.bottom + 1f),
     )
     listOf(width * 4.2f to 0.10f, width * 2.3f to 0.20f, width to 1f).forEach { (stroke, alpha) ->
-        paths.forEach { path ->
-            drawPath(path, brush, alpha, Stroke(stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        paths.forEach { (path, color) ->
+            // Round ends of two faint strokes would add up to a bright dot wherever the colour changes.
+            val cap = if (color != null && alpha < 1f) StrokeCap.Butt else StrokeCap.Round
+            drawPath(path, color?.let(::SolidColor) ?: brush, alpha, Stroke(stroke, cap = cap, join = StrokeJoin.Round))
         }
     }
 }

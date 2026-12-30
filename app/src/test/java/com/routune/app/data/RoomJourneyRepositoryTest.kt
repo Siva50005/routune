@@ -6,7 +6,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.routune.app.data.export.JourneyExporter
 import com.routune.app.data.export.ShareCardMaker
-import com.routune.app.data.export.ShareCardOptions
+import com.routune.app.data.export.ShareOptions
 import com.routune.app.data.export.gpx
 import com.routune.app.domain.model.PlayLocation
 import com.routune.app.testing.FakeDrive.Companion.north
@@ -146,7 +146,7 @@ class RoomJourneyRepositoryTest {
         assertThat(files.keys).containsExactly("manifest.json", "journeys/$id.json", "routes/$id.gpx")
         val json = Json.parseToJsonElement(files.getValue("journeys/$id.json")).jsonObject
         assertThat(json.values.filterIsInstance<JsonArray>().map { it.size })
-            .containsExactly(4, 1)
+            .containsExactly(4, 1, 0)
         assertThat(json.getValue("startedAt").jsonPrimitive.content).isEqualTo("2026-01-10T08:00:00Z")
         assertThat(files.getValue("routes/$id.gpx")).contains("Rock &amp; &lt;Roll&gt;")
     }
@@ -161,12 +161,12 @@ class RoomJourneyRepositoryTest {
     @Test
     fun `the share picture is drawn on the phone, with and without the ends`() = repositoryTest {
         val maker = ShareCardMaker(RuntimeEnvironment.getApplication(), artwork, coroutines)
-        val full = maker.create(sampleDetails(), ShareCardOptions(hideEnds = false))!!
+        val full = maker.create(sampleDetails(), ShareOptions(hideEnds = false))!!
         assertThat(full.file.length()).isGreaterThan(20_000)
-        val hidden = maker.create(sampleDetails(), ShareCardOptions(hideEnds = true))!!
+        val hidden = maker.create(sampleDetails(), ShareOptions(hideEnds = true))!!
         assertThat(hidden.bitmap.sameAs(full.bitmap)).isFalse()
         // Too short to hide anything: no route may appear, and it must not fail.
         val short = sampleDetails().let { it.copy(points = it.points.take(3)) }
-        assertThat(maker.create(short, ShareCardOptions(hideEnds = true))).isNotNull()
+        assertThat(maker.create(short, ShareOptions(hideEnds = true))).isNotNull()
     }
 }

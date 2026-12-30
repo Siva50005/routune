@@ -56,6 +56,7 @@ import com.routune.app.presentation.settings.SettingsRoute
 import com.routune.app.presentation.theme.GlassSurface
 import com.routune.app.presentation.theme.Space
 import com.routune.app.presentation.wrap.RecapRoute
+import com.routune.app.presentation.wrap.RouteSongsRoute
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -74,6 +75,9 @@ import kotlinx.serialization.Serializable
 
 /** From the history: the finished route, with everything else about the journey. */
 @Serializable data class JourneyDetailKey(val journeyId: String) : NavKey
+
+/** The songs heard on every journey along the same way as this one. */
+@Serializable data class RouteSongsKey(val journeyId: String) : NavKey
 
 private enum class Tab(val key: NavKey, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     HOME(HomeKey, R.string.tab_home, R.drawable.ic_home),
@@ -161,6 +165,7 @@ fun RoutuneApp(start: StartPlace) {
                         ),
                         playsOnOpen = true,
                         onClose = ::back,
+                        onOpenRouteSongs = { open(RouteSongsKey(key.journeyId)) },
                     )
                 }
                 entry<JourneyDetailKey> { key ->
@@ -170,6 +175,16 @@ fun RoutuneApp(start: StartPlace) {
                         ),
                         playsOnOpen = false,
                         onClose = ::back,
+                        onOpenRouteSongs = { open(RouteSongsKey(key.journeyId)) },
+                    )
+                }
+                entry<RouteSongsKey> { key ->
+                    RouteSongsRoute(
+                        viewModel = hiltViewModel<_, com.routune.app.presentation.wrap.RouteSongsViewModel.Factory>(
+                            creationCallback = { it.create(key.journeyId) },
+                        ),
+                        onBack = ::back,
+                        onOpen = { open(JourneyDetailKey(it)) },
                     )
                 }
                 entry<ConnectionsKey> { ConnectionsRoute(onBack = ::back, onOpenHelp = { open(TroubleshootingKey) }) }

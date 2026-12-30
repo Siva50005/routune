@@ -6,6 +6,7 @@ import com.routune.app.domain.TimeSource
 import com.routune.app.domain.model.Journey
 import com.routune.app.domain.model.JourneySummary
 import com.routune.app.domain.model.Totals
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.model.UserSettings
 import com.routune.app.domain.repository.JourneyRepository
 import com.routune.app.domain.repository.SettingsRepository
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -72,13 +74,16 @@ class HomeViewModel @Inject constructor(
     fun refresh() = connections.refresh()
 
     fun start() = act {
-        when (lifecycle.start()) {
+        when (lifecycle.start(settings.settings.first().travelType)) {
             is StartResult.Started, is StartResult.AlreadyOpen -> HomeAction(openJourney = true)
             StartResult.Refused -> HomeAction(wasRefused = true)
         }
     }
 
     fun resume() = act { if (lifecycle.resume()) HomeAction(openJourney = true) else HomeAction(wasRefused = true) }
+
+    /** Kept for the next journey too, since most people travel the same way most days. */
+    fun setTravelType(type: TravelType?) = remember { it.copy(travelType = type) }
 
     fun actionHandled() = action.update { HomeAction() }
 

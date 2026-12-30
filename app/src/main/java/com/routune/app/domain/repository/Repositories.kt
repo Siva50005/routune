@@ -9,7 +9,9 @@ import com.routune.app.domain.model.ProviderCapability
 import com.routune.app.domain.model.RoutePoint
 import com.routune.app.domain.model.Totals
 import com.routune.app.domain.model.Track
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.model.UserSettings
+import com.routune.app.domain.model.WeatherSample
 import kotlinx.coroutines.flow.Flow
 
 /** Reading and managing journeys. A synchronised implementation could replace this without touching the UI. */
@@ -25,6 +27,11 @@ interface JourneyRepository {
     fun observeTotals(): Flow<Totals>
     suspend fun details(journeyId: String): JourneyDetails?
     suspend fun finishedIds(): List<String>
+    suspend fun setTravelType(journeyId: String, type: TravelType?)
+
+    /** Replaces whatever weather the journey had. */
+    suspend fun saveWeather(journeyId: String, samples: List<WeatherSample>)
+    suspend fun plays(journeyIds: List<String>): List<PlaybackEvent>
     suspend fun rename(journeyId: String, title: String?)
     suspend fun removePlay(playId: String)
     suspend fun delete(journeyId: String)
@@ -36,7 +43,7 @@ interface RecordingRepository {
     suspend fun openJourney(): Journey?
 
     /** Returns the journey that is already open instead of creating a second one. */
-    suspend fun create(nowMs: Long, zoneId: String): Journey
+    suspend fun create(nowMs: Long, zoneId: String, travelType: TravelType? = null): Journey
     suspend fun pause(journeyId: String, nowMs: Long)
 
     /** Marks a journey whose recording stopped without being asked to, as of when it was last alive. */

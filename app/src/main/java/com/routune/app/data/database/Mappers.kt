@@ -10,6 +10,9 @@ import com.routune.app.domain.model.ProviderCapability
 import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.model.RoutePoint
 import com.routune.app.domain.model.Track
+import com.routune.app.domain.model.TravelType
+import com.routune.app.domain.model.WeatherCondition
+import com.routune.app.domain.model.WeatherSample
 import java.util.Locale
 
 fun JourneyEntity.toDomain() = Journey(
@@ -25,6 +28,7 @@ fun JourneyEntity.toDomain() = Journey(
     lastAliveMs = lastAliveMs,
     segment = segment,
     isDemo = isDemo,
+    travelType = travelType?.let(TravelType::valueOf),
 )
 
 fun Journey.toEntity() = JourneyEntity(
@@ -40,7 +44,20 @@ fun Journey.toEntity() = JourneyEntity(
     lastAliveMs = lastAliveMs,
     segment = segment,
     isDemo = isDemo,
+    travelType = travelType?.name,
 )
+
+fun WeatherSampleEntity.toDomain() = WeatherSample(
+    timeMs = timeMs,
+    temperatureC = temperatureC,
+    condition = condition?.let(WeatherCondition::valueOf),
+    isDay = isDay,
+    precipitationMm = precipitationMm,
+    windKmh = windKmh,
+)
+
+fun WeatherSample.toEntity(journeyId: String) =
+    WeatherSampleEntity(journeyId, timeMs, temperatureC, condition?.name, isDay, precipitationMm, windKmh)
 
 fun LocationPointEntity.toDomain() = RoutePoint(segment, latitude, longitude, accuracyM, timeMs)
 

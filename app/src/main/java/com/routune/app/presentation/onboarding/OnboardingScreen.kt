@@ -240,7 +240,7 @@ private fun RouteArt(modifier: Modifier = Modifier) {
         val measure = PathMeasure().apply { setPath(whole, false) }
         val drawn = Path()
         measure.getSegment(0f, measure.length * progress.value, drawn, true)
-        drawRoute(listOf(drawn), palette, width = 6.dp.toPx())
+        drawRoute(listOf(drawn to null), palette, width = 6.dp.toPx())
         listOf(0f, 0.34f, 0.66f, 1f).forEach { stop ->
             if (progress.value < stop) return@forEach
             val at: Offset = measure.getPosition(measure.length * stop)

@@ -20,6 +20,7 @@ import com.routune.app.domain.model.PlaybackEvent
 import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.model.RoutePoint
 import com.routune.app.domain.model.Track
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.repository.RecordingRepository
 import com.routune.app.domain.usecase.SongLocator
 import com.routune.app.domain.usecase.distanceM
@@ -61,6 +62,7 @@ class SampleDemoJourneys @Inject constructor(
             lastAliveMs = end,
             segment = 0,
             isDemo = true,
+            travelType = TravelType.CAR,
         )
         // Written as finished in one go, so the demo can never be mistaken for a journey in progress.
         journeys.insert(journey.toEntity().copy(status = JourneyStatus.FINISHED.name, endedAtMs = end))

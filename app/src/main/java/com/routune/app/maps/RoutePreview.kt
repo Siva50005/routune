@@ -41,7 +41,7 @@ fun RoutePreview(points: List<RoutePoint>, modifier: Modifier = Modifier) {
                 line.map(::place).forEachIndexed { i, p -> if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y) }
             }
         }
-        drawRoute(paths, palette, width = 3.dp.toPx())
+        drawRoute(paths.map { it to null }, palette, width = 3.dp.toPx())
         drawCircle(palette.markerBorder, 4.dp.toPx(), place(all.first()))
         drawCircle(palette.routeStart, 2.5.dp.toPx(), place(all.first()))
         drawCircle(palette.markerBorder, 4.dp.toPx(), place(all.last()))

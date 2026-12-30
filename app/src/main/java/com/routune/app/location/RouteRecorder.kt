@@ -2,9 +2,11 @@ package com.routune.app.location
 
 import com.routune.app.domain.SessionClock
 import com.routune.app.domain.TimeSource
+import com.routune.app.domain.model.BatterySaver
 import com.routune.app.domain.model.GeoPoint
 import com.routune.app.domain.model.Journey
 import com.routune.app.domain.model.RoutePoint
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.repository.RecordingRepository
 import com.routune.app.domain.repository.SettingsRepository
 import javax.inject.Inject
@@ -28,18 +30,21 @@ class RouteRecorder @Inject constructor(
     private val settings: SettingsRepository,
     private val time: TimeSource,
 ) {
-    private data class Sampling(val intervalMs: Long, val minMoveM: Int)
+    private data class Sampling(val intervalMs: Long, val minMoveM: Int, val saver: BatterySaver)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun record(
         journey: Journey,
         clock: SessionClock,
         gps: MutableStateFlow<GpsState>,
+        savesBattery: MutableStateFlow<Boolean>,
         onPointSaved: suspend () -> Unit,
     ) = coroutineScope {
         val startedAt = time.elapsedMs()
-        val filter = LocationFilter()
+        val filter = LocationFilter(FilterConfig(maxSpeedMps = journey.travelType.topSpeedMps))
         val resting = MutableStateFlow(false)
+        fun isLong() = journey.activeDurationMs(clock.toWallMs(time.elapsedMs())) >= LONG_JOURNEY_MS
+        val long = MutableStateFlow(isLong())
         var segment = journey.segment
         var lastUsableAt: Long? = null
         var lastMovedAt = startedAt
@@ -64,16 +69,23 @@ class RouteRecorder @Inject constructor(
             }
         }
         val sampling = settings.settings
-            .map { Sampling(it.samplingIntervalS * 1000L, it.minMoveM) }
+            .map { Sampling(it.samplingIntervalS * 1000L, it.minMoveM, it.batterySaver) }
             .distinctUntilChanged()
             .onEach { filter.config = filter.config.copy(minMoveM = it.minMoveM.toDouble()) }
-        combine(sampling, resting) { chosen, still ->
-            // Standing still for a while: ask less often. The first real movement brings the full rate back.
-            if (still) maxOf(chosen.intervalMs, RESTING_INTERVAL_MS) else chosen.intervalMs
+        combine(sampling, resting, long) { chosen, still, isLong ->
+            val saves = chosen.saver == BatterySaver.ON || chosen.saver == BatterySaver.AUTO && isLong
+            savesBattery.value = saves
+            when {
+                // Standing still for a while: ask less often. The first real movement brings the full rate back.
+                still -> maxOf(chosen.intervalMs, RESTING_INTERVAL_MS)
+                saves -> maxOf(chosen.intervalMs, SAVING_INTERVAL_MS)
+                else -> chosen.intervalMs
+            }
         }
             .distinctUntilChanged()
             .flatMapLatest { source.fixes(it) }
             .collect { fix ->
+                if (!long.value) long.value = isLong()
                 // The first reading can be an old one that Play services had kept.
                 if (fix.elapsedMs < startedAt - STALE_MS) return@collect
                 val usedAt = lastUsableAt
@@ -116,8 +128,22 @@ class RouteRecorder @Inject constructor(
         const val WEAK_AFTER_MS = 20_000L
         const val REST_AFTER_MS = 3 * 60_000L
         const val RESTING_INTERVAL_MS = 20_000L
+        const val LONG_JOURNEY_MS = 60 * 60_000L
+
+        /** Long enough for the GPS chip to rest in between, and short enough to keep the shape of a road. */
+        const val SAVING_INTERVAL_MS = 15_000L
 
         /** How often a "still here" point is kept. Shorter than the gap songs are interpolated across. */
         const val HOLD_EVERY_MS = 20_000L
     }
 }
+
+/** Faster than this is a bad reading. Generous, because a wrong choice must not lose a real route. */
+private val TravelType?.topSpeedMps: Double
+    get() = when (this) {
+        TravelType.WALK -> 15.0
+        TravelType.BIKE -> 60.0
+        TravelType.CAR -> 75.0
+        TravelType.TRAIN -> 110.0
+        null -> 90.0
+    }

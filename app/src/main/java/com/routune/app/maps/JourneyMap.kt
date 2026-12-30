@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.routune.app.R
 import com.routune.app.domain.model.GeoPoint
+import com.routune.app.domain.usecase.RouteRun
 import com.routune.app.presentation.components.LocalArtworkFile
 import com.routune.app.presentation.components.placeholderColors
 import com.routune.app.presentation.theme.LocalPalette
@@ -49,7 +50,7 @@ val LocalMapKind = staticCompositionLocalOf { MapKind.PLAIN }
  */
 @Composable
 fun JourneyMap(
-    lines: () -> List<List<GeoPoint>>,
+    lines: () -> List<RouteRun>,
     focus: MapFocus,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),

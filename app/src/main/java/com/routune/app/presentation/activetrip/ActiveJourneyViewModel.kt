@@ -52,6 +52,7 @@ data class ActiveUiState(
     val journey: Journey? = null,
     val route: ActiveRoute = ActiveRoute(),
     val plays: List<PlaybackEvent> = emptyList(),
+    val savesBattery: Boolean = false,
     val gps: GpsState = GpsState.SEARCHING,
     val connections: Connections = Connections(),
     val isEnding: Boolean = false,
@@ -95,12 +96,13 @@ class ActiveJourneyViewModel @Inject constructor(
         }
 
     val uiState: StateFlow<ActiveUiState> =
-        combine(recorded, tracker.gps, connections.connections, progress) { saved, gps, connected, at ->
+        combine(recorded, tracker.gps, tracker.savesBattery, connections.connections, progress) { saved, gps, saves, connected, at ->
             ActiveUiState(
                 isLoading = false,
                 journey = saved.journey,
                 route = saved.route,
                 plays = saved.plays,
+                savesBattery = saves,
                 gps = gps,
                 connections = connected,
                 isEnding = at.isEnding,

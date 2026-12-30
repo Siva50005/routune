@@ -14,6 +14,8 @@ enum class JourneyStatus {
     val isOpen get() = this != FINISHED
 }
 
+enum class TravelType { CAR, BIKE, WALK, TRAIN }
+
 data class Journey(
     val id: String,
     /** Null until the user names it. */
@@ -33,6 +35,8 @@ data class Journey(
     /** Raised after each pause or gap. Points in different segments are never joined. */
     val segment: Int,
     val isDemo: Boolean,
+    /** Null until the user says how they travelled. Never guessed. */
+    val travelType: TravelType? = null,
 ) {
     /** Time spent recording, without pauses. */
     fun activeDurationMs(nowMs: Long): Long {
@@ -118,7 +122,37 @@ data class JourneyDetails(
     val journey: Journey,
     val points: List<RoutePoint>,
     val plays: List<PlaybackEvent>,
+    val weather: List<WeatherSample> = emptyList(),
 )
+
+/** The weather around the phone at one moment of a journey, as a weather service reported it for that area. */
+data class WeatherSample(
+    val timeMs: Long,
+    val temperatureC: Double,
+    /** Null when the service sent a code Routune doesn't know. */
+    val condition: WeatherCondition?,
+    val isDay: Boolean,
+    val precipitationMm: Double?,
+    val windKmh: Double?,
+)
+
+enum class WeatherCondition {
+    CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, RAIN, SNOW, THUNDERSTORM;
+
+    companion object {
+        /** From the WMO's code for present weather. */
+        fun ofCode(code: Int): WeatherCondition? = when (code) {
+            0, 1 -> CLEAR
+            2 -> PARTLY_CLOUDY
+            3 -> CLOUDY
+            45, 48 -> FOG
+            in 51..67, in 80..82 -> RAIN
+            in 71..77, 85, 86 -> SNOW
+            in 95..99 -> THUNDERSTORM
+            else -> null
+        }
+    }
+}
 
 data class Totals(val journeys: Int, val distanceM: Double, val listenedMs: Long)
 

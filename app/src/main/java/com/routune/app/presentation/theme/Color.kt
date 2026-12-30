@@ -6,6 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.routune.app.domain.usecase.RouteShade
 
 /** The colours Material has no role for. Screens read these and never write a literal colour. */
 @Immutable
@@ -29,7 +30,22 @@ data class RoutunePalette(
     val mapGround: Color,
     val mapGrid: Color,
     val markerBorder: Color,
-)
+    /** Slow to fast. */
+    val speeds: List<Color>,
+    /** For songs and artists. Far enough apart to tell neighbours on a route from each other. */
+    val groups: List<Color>,
+    val silent: Color,
+    val other: Color,
+    /** Text on any of the route's colours. */
+    val onRoute: Color,
+) {
+    fun color(shade: RouteShade): Color = when (shade) {
+        is RouteShade.Speed -> speeds[shade.step]
+        is RouteShade.Group -> groups[shade.colour]
+        RouteShade.Other -> other
+        RouteShade.Silent -> silent
+    }
+}
 
 val DarkPalette = RoutunePalette(
     isDark = true,
@@ -50,6 +66,14 @@ val DarkPalette = RoutunePalette(
     mapGround = Color(0xFF0D1020),
     mapGrid = Color(0xFF1A1F36),
     markerBorder = Color(0xFFF4F3FF),
+    speeds = listOf(Color(0xFF6F78FF), Color(0xFFB067F0), Color(0xFFF2659B), Color(0xFFFF9A55), Color(0xFFFFE16B)),
+    groups = listOf(
+        Color(0xFF9C8CFF), Color(0xFFFFA25E), Color(0xFF35D0BA), Color(0xFFFF7EB6),
+        Color(0xFFFFD84D), Color(0xFF4FA8FF), Color(0xFF8BD450), Color(0xFFFF7070),
+    ),
+    silent = Color(0xFF6C718C),
+    other = Color(0xFFC9CCDD),
+    onRoute = Color(0xFF14172A),
 )
 
 val LightPalette = RoutunePalette(
@@ -71,6 +95,14 @@ val LightPalette = RoutunePalette(
     mapGround = Color(0xFFE9E8F2),
     mapGrid = Color(0xFFDAD9E8),
     markerBorder = Color(0xFFFFFFFF),
+    speeds = listOf(Color(0xFF4A55E0), Color(0xFF8E3FD1), Color(0xFFCF2F74), Color(0xFFD65A12), Color(0xFFA87900)),
+    groups = listOf(
+        Color(0xFF6B5AE8), Color(0xFFC9570A), Color(0xFF00857A), Color(0xFFC92F7B),
+        Color(0xFF8F7000), Color(0xFF1F6FE0), Color(0xFF4A861B), Color(0xFFCB3838),
+    ),
+    silent = Color(0xFF8A8DA3),
+    other = Color(0xFF55586E),
+    onRoute = Color(0xFFFFFFFF),
 )
 
 val LocalPalette = staticCompositionLocalOf { DarkPalette }

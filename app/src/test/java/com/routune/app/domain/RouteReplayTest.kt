@@ -47,7 +47,7 @@ class RouteReplayTest {
         )
         assertThat(paused.toLines().map { it.size }).containsExactly(2, 2).inOrder()
         val replay = RouteReplay(paused, emptyList())
-        assertThat(replay.drawnUpTo(1f).map { it.size }).containsExactly(2, 2).inOrder()
+        assertThat(replay.drawnUpTo(1f).map { it.points.size }).containsExactly(2, 2).inOrder()
         assertThat(replay.drawnUpTo(0.25f)).hasSize(1)
         // 200 m were recorded, so the pause takes no part of the animation.
         assertThat(replay.progressAt(T0 + 10_000)).isWithin(0.001f).of(0.5f)

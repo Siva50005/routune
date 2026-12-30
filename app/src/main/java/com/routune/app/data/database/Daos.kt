@@ -52,6 +52,29 @@ interface JourneyDao {
     @Query("SELECT id FROM journeys WHERE status = 'FINISHED' ORDER BY started_at_ms")
     suspend fun finishedIds(): List<String>
 
+    @Query("UPDATE journeys SET travel_type = :type WHERE id = :id")
+    suspend fun setTravelType(id: String, type: String?)
+
+    @Query("SELECT * FROM weather_samples WHERE journey_id = :journeyId ORDER BY time_ms")
+    fun observeWeather(journeyId: String): Flow<List<WeatherSampleEntity>>
+
+    @Query("SELECT * FROM weather_samples WHERE journey_id = :journeyId ORDER BY time_ms")
+    suspend fun weather(journeyId: String): List<WeatherSampleEntity>
+
+    @Query("DELETE FROM weather_samples WHERE journey_id = :journeyId")
+    suspend fun deleteWeather(journeyId: String)
+
+    @Insert
+    suspend fun insertWeather(samples: List<WeatherSampleEntity>)
+
+    /** The journey may have been deleted while its weather was on the way. */
+    @Transaction
+    suspend fun replaceWeather(journeyId: String, samples: List<WeatherSampleEntity>) {
+        if (get(journeyId) == null) return
+        deleteWeather(journeyId)
+        insertWeather(samples)
+    }
+
     @Query("UPDATE journeys SET title = :title WHERE id = :id")
     suspend fun rename(id: String, title: String?)
 
@@ -160,6 +183,10 @@ interface MusicDao {
     @Transaction
     @Query("SELECT * FROM playback_events WHERE journey_id = :journeyId ORDER BY started_at_ms, id")
     suspend fun plays(journeyId: String): List<PlayWithTrack>
+
+    @Transaction
+    @Query("SELECT * FROM playback_events WHERE journey_id IN (:journeyIds) ORDER BY started_at_ms, id")
+    suspend fun playsOf(journeyIds: List<String>): List<PlayWithTrack>
 
     @Transaction
     @Query(

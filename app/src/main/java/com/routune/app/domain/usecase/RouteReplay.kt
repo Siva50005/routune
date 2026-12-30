@@ -8,7 +8,12 @@ import com.routune.app.domain.model.RoutePoint
  * One number from 0 to 1 drives the whole replay. Progress follows distance, so the line grows at a steady pace,
  * and each song is given the progress at which the line reaches the place where it started.
  */
-class RouteReplay(points: List<RoutePoint>, plays: List<PlaybackEvent>) {
+class RouteReplay(
+    points: List<RoutePoint>,
+    plays: List<PlaybackEvent>,
+    /** The colour of the stretch after each point, or null for the usual gradient. */
+    private val shades: List<RouteShade>? = null,
+) {
     data class Stop(val play: PlaybackEvent, val index: Int, val point: GeoPoint, val progress: Float)
 
     private val route = points
@@ -48,19 +53,25 @@ class RouteReplay(points: List<RoutePoint>, plays: List<PlaybackEvent>) {
         return lerp(route[index].position, route[index + 1].position, t)
     }
 
-    /** The part already drawn, split where the recording was paused. */
-    fun drawnUpTo(progress: Float): List<List<GeoPoint>> {
+    /** The part already drawn, split where the recording was paused and where the colour changes. */
+    fun drawnUpTo(progress: Float): List<RouteRun> {
         if (route.isEmpty()) return emptyList()
         val (index, t) = locate(progress)
-        val lines = mutableListOf<MutableList<GeoPoint>>()
-        for (i in 0..index.coerceAtMost(route.lastIndex)) {
-            if (i == 0 || route[i].segment != route[i - 1].segment) lines += mutableListOf<GeoPoint>()
-            lines.last() += route[i].position
+        val runs = mutableListOf<RouteRun>()
+        var line = mutableListOf(route[0].position)
+        for (i in 1..index.coerceAtMost(route.lastIndex)) {
+            val breaks = route[i].segment != route[i - 1].segment
+            if (!breaks) line += route[i].position
+            if (breaks || shades != null && shades[i] != shades[i - 1]) {
+                runs += RouteRun(line, shades?.get(i - 1))
+                line = mutableListOf(route[i].position)
+            }
         }
         if (index < route.lastIndex && t > 0 && route[index].segment == route[index + 1].segment) {
-            lines.last() += lerp(route[index].position, route[index + 1].position, t)
+            line += lerp(route[index].position, route[index + 1].position, t)
         }
-        return lines
+        runs += RouteRun(line, shades?.get(index.coerceAtMost(route.lastIndex)))
+        return runs
     }
 
     /** Index of the last point reached and how far the line is towards the next. */
@@ -86,18 +97,21 @@ fun List<RoutePoint>.toLines(): List<List<GeoPoint>> {
 }
 
 /** Keeps the shape and drops points that add less than [toleranceM] of detail (Ramer-Douglas-Peucker). */
-fun simplify(points: List<RoutePoint>, toleranceM: Double): List<RoutePoint> {
-    if (points.size < 3) return points
+fun simplify(points: List<RoutePoint>, toleranceM: Double): List<RoutePoint> =
+    if (points.size < 3) points else simplifiedIndices(points, toleranceM) { false }.map(points::get)
+
+/** The points [simplify] keeps. Those for which [mustKeep] is true always stay. */
+internal fun simplifiedIndices(points: List<RoutePoint>, toleranceM: Double, mustKeep: (Int) -> Boolean): List<Int> {
     val keep = BooleanArray(points.size)
     var from = 0
     for (i in points.indices) {
         val endsSegment = i == points.lastIndex || points[i + 1].segment != points[i].segment
-        if (endsSegment) {
+        if (endsSegment || i > from && mustKeep(i)) {
             simplifyRange(points, from, i, toleranceM, keep)
-            from = i + 1
+            from = if (endsSegment) i + 1 else i
         }
     }
-    return points.filterIndexed { i, _ -> keep[i] }
+    return points.indices.filter { keep[it] }
 }
 
 private fun simplifyRange(points: List<RoutePoint>, first: Int, last: Int, toleranceM: Double, keep: BooleanArray) {
@@ -126,7 +140,8 @@ private fun simplifyRange(points: List<RoutePoint>, first: Int, last: Int, toler
 
 private const val METRES_PER_DEGREE = 111_195.0
 
-private fun offsetFromLineM(p: GeoPoint, a: GeoPoint, b: GeoPoint): Double {
+/** How far [p] is from the straight line between [a] and [b]. */
+internal fun offsetFromLineM(p: GeoPoint, a: GeoPoint, b: GeoPoint): Double {
     val scale = kotlin.math.cos(Math.toRadians(a.latitude))
     val bx = (b.longitude - a.longitude) * scale * METRES_PER_DEGREE
     val by = (b.latitude - a.latitude) * METRES_PER_DEGREE

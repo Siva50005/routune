@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +47,8 @@ import com.routune.app.presentation.components.formatDate
 import com.routune.app.presentation.components.formatDistance
 import com.routune.app.presentation.components.formatDuration
 import com.routune.app.presentation.components.formatTime
+import com.routune.app.presentation.components.icon
+import com.routune.app.presentation.components.label
 import com.routune.app.presentation.theme.Space
 
 @Composable
@@ -153,15 +157,23 @@ private fun JourneyCard(summary: JourneySummary, onClick: () -> Unit, onMore: ()
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    stringResource(
-                        R.string.pair,
-                        formatDate(journey.startedAtMs, journey.zoneId),
-                        formatTime(journey.startedAtMs, journey.zoneId),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
+                    journey.travelType?.let {
+                        Icon(
+                            painterResource(it.icon), stringResource(it.label), Modifier.size(15.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        stringResource(
+                            R.string.pair,
+                            formatDate(journey.startedAtMs, journey.zoneId),
+                            formatTime(journey.startedAtMs, journey.zoneId),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     stringResource(
                         R.string.triple,

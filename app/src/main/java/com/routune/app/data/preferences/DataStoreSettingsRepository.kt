@@ -7,9 +7,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.routune.app.domain.model.BatterySaver
 import com.routune.app.domain.model.MusicMode
 import com.routune.app.domain.model.ProviderId
+import com.routune.app.domain.model.RouteColour
 import com.routune.app.domain.model.ThemeMode
+import com.routune.app.domain.model.TravelType
 import com.routune.app.domain.model.UserSettings
 import com.routune.app.domain.repository.SettingsRepository
 import java.io.IOException
@@ -38,6 +41,10 @@ class DataStoreSettingsRepository @Inject constructor(
             preferences[THEME] = new.theme.name
             preferences[INTERVAL_S] = new.samplingIntervalS.coerceIn(UserSettings.INTERVAL_RANGE_S)
             preferences[MIN_MOVE_M] = new.minMoveM.coerceIn(UserSettings.MIN_MOVE_RANGE_M)
+            preferences[BATTERY_SAVER] = new.batterySaver.name
+            preferences[TRAVEL_TYPE] = new.travelType?.name.orEmpty()
+            preferences[ROUTE_COLOUR] = new.routeColour.name
+            preferences[WEATHER] = new.weatherEnabled
             preferences[MUSIC_MODE] = new.musicMode.name
             preferences[PREFERRED_PROVIDER] = new.preferredProvider?.name.orEmpty()
             preferences[SPOTIFY_LIVE] = new.spotifyLiveEnabled
@@ -58,6 +65,10 @@ class DataStoreSettingsRepository @Inject constructor(
             theme = enumOrNull<ThemeMode>(this[THEME]) ?: defaults.theme,
             samplingIntervalS = this[INTERVAL_S] ?: defaults.samplingIntervalS,
             minMoveM = this[MIN_MOVE_M] ?: defaults.minMoveM,
+            batterySaver = enumOrNull<BatterySaver>(this[BATTERY_SAVER]) ?: defaults.batterySaver,
+            travelType = enumOrNull<TravelType>(this[TRAVEL_TYPE]),
+            routeColour = enumOrNull<RouteColour>(this[ROUTE_COLOUR]) ?: defaults.routeColour,
+            weatherEnabled = this[WEATHER] ?: defaults.weatherEnabled,
             musicMode = enumOrNull<MusicMode>(this[MUSIC_MODE]) ?: defaults.musicMode,
             preferredProvider = enumOrNull<ProviderId>(this[PREFERRED_PROVIDER]),
             spotifyLiveEnabled = this[SPOTIFY_LIVE] ?: defaults.spotifyLiveEnabled,
@@ -75,6 +86,10 @@ class DataStoreSettingsRepository @Inject constructor(
         val THEME = stringPreferencesKey("theme")
         val INTERVAL_S = intPreferencesKey("sampling_interval_s")
         val MIN_MOVE_M = intPreferencesKey("min_move_m")
+        val BATTERY_SAVER = stringPreferencesKey("battery_saver")
+        val TRAVEL_TYPE = stringPreferencesKey("travel_type")
+        val ROUTE_COLOUR = stringPreferencesKey("route_colour")
+        val WEATHER = booleanPreferencesKey("weather")
         val MUSIC_MODE = stringPreferencesKey("music_mode")
         val PREFERRED_PROVIDER = stringPreferencesKey("preferred_provider")
         val SPOTIFY_LIVE = booleanPreferencesKey("spotify_live")
