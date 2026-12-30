@@ -245,7 +245,7 @@ class GalleryTest : ScreenTest() {
         mapOf("intro" to 1_500, "ride" to scenes.lengthMs / 2, "poster" to scenes.posterMs, "end" to scenes.lengthMs - 100)
             .forEach { (name, at) ->
                 val frame = createBitmap(1_080, 1_920)
-                scenes.draw(Canvas(frame), at, null)
+                scenes.draw(Canvas(frame), at, scenes.ground(null))
                 File(folder, "video-$name.png").outputStream().use { frame.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         // A journey without a route or songs still gives a video.
@@ -253,7 +253,8 @@ class GalleryTest : ScreenTest() {
             context, ArtworkStore(context, Dispatchers.IO), details.copy(points = emptyList(), plays = emptyList()),
             ShareOptions(hideEnds = true),
         )
-        (0..empty.lengthMs step 700).forEach { empty.draw(Canvas(createBitmap(1_080, 1_920)), it, null) }
+        val ground = empty.ground(null)
+        (0..empty.lengthMs step 700).forEach { empty.draw(Canvas(createBitmap(1_080, 1_920)), it, ground) }
     }
     @Test fun journeys() = capture("journeys") { Journeys() }
     @Test fun journeysLight() = capture("journeys-light", ThemeMode.LIGHT) { Journeys() }

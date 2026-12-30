@@ -1,6 +1,21 @@
 # Changelog
 
-Versions follow [Semantic Versioning](https://semver.org): the last number for fixes, the middle one for new features, the first for changes that break something. Each version is a git tag such as `v1.1.0`. How to make one: [docs/SETUP.md](docs/SETUP.md#releasing-a-version).
+Versions follow [Semantic Versioning](https://semver.org): the last number for fixes, the middle one for new features, the first for changes that break something. Each version has a branch such as `version/1.1.0`, and `main` is always the newest. How to make one: [docs/SETUP.md](docs/SETUP.md#releasing-a-version).
+
+## 1.2.0 (2026-12-30)
+
+### Added
+- **Travel type.** Say whether you go by car, bike, foot or train before you start, or later from the journey's menu. It shows in the history, the recap, the shared picture and the export.
+- **Battery saver**, in Settings: off, for long trips (it begins once a journey has recorded for an hour), or always. It checks the position about every 15 seconds.
+- **Route colours.** Colour a finished route by speed, by song or by artist. The colours carry over to the replay, the shared picture and the video.
+- **Songs of this route.** When you have travelled the same way more than once, in either direction, its recap leads to every song heard along it.
+- **Replay as a video**, upright and up to 30 seconds, for Reels, Shorts or Status. It has no sound, because the songs are protected by copyright.
+- **Weather during the journey**, from Open-Meteo.com. It is off until you turn it on, because it sends rough places (rounded to about 11 km) and dates.
+
+### Changed
+- The database is now version 3. Existing journeys are kept, with travel type and weather unknown.
+
+Installs over 1.0.0 and 1.1.0.
 
 ## 1.1.0 (2026-12-29)
 

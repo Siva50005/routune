@@ -253,8 +253,8 @@
     <string name="settings_about">About</string>
     <string name="about_title">About Routune</string>
     <string name="version">Version %1$s</string>
-    <string name="about_text">Routune has no account, no server, no adverts and no analytics. Your journeys live in this app\'s private storage and leave the phone only when you share or export them.</string>
-    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Map: © OpenStreetMap contributors (ODbL), OpenMapTiles (CC BY 4.0), tiles by OpenFreeMap, style based on OSM Liberty (BSD, CC BY), drawn by MapLibre (BSD). Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
+    <string name="about_text">Routune has no account, no server, no adverts and no analytics. Your journeys live in this app\'s private storage and leave the phone only when you share or export them. If you turn on the weather, rough places and dates are sent to Open-Meteo.com.</string>
+    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Map: © OpenStreetMap contributors (ODbL), OpenMapTiles (CC BY 4.0), tiles by OpenFreeMap, style based on OSM Liberty (BSD, CC BY), drawn by MapLibre (BSD). Weather: Open-Meteo.com (CC BY 4.0). Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
     <string name="export_file">routune-journeys.zip</string>
     <string name="export_warning">The file holds the exact places and times of your journeys, and it isn\'t encrypted. Save it somewhere only you can reach.</string>
     <string name="export_choose">Choose where to save</string>

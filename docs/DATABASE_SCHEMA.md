@@ -1,12 +1,13 @@
 # Database
 
-Room 3 over the bundled SQLite, in `routune.db`. Version 2. The exact schema of every version is in `app/schemas/`, and is committed.
+Room 3 over the bundled SQLite, in `routune.db`. Version 3. The exact schema of every version is in `app/schemas/`, and is committed.
 
 ```mermaid
 erDiagram
     journeys ||--o{ location_points : "route"
     journeys ||--o{ playback_events : "soundtrack"
     tracks ||--o{ playback_events : "song"
+    journeys ||--o{ weather_samples : "weather"
     journeys {
         text id PK
         text title "null until named"
@@ -21,6 +22,16 @@ erDiagram
         int segment
         int is_demo
         text preview_route
+        text travel_type "null until said"
+    }
+    weather_samples {
+        text journey_id PK
+        int time_ms PK
+        real temperature_c
+        text condition "null if unknown"
+        int is_day
+        real precipitation_mm
+        real wind_kmh
     }
     location_points {
         int id PK
@@ -78,11 +89,13 @@ Settings are in DataStore, not here. They are a handful of single values with no
 - **`listened_ms`** is time observed playing, not the length of the song.
 - **`source`** is `MEDIA_SESSION`, `MANUAL` or `DEMO`. There is deliberately no value for Spotify's SDK.
 - **`tracks.id`** is derived from player, title and artist, so a song is stored once however often it plays.
+- **`travel_type`** is `CAR`, `BIKE`, `WALK` or `TRAIN`, and only ever what the user chose.
+- **Weather** is what the service answered for a full hour. An hour without an answer has no row.
 - Ids are UUIDs, so journeys made on two phones could be merged by a future sync. Points use a counting id because there are thousands and nothing refers to them.
 
 ## Deleting
 
-Deleting a journey takes its points and plays with it. A song can't be deleted while a play refers to it. After each delete, songs and cover files that nothing uses are removed.
+Deleting a journey takes its points, plays and weather with it. A song can't be deleted while a play refers to it. After each delete, songs and cover files that nothing uses are removed.
 
 ## Indices
 
@@ -93,5 +106,6 @@ Deleting a journey takes its points and plays with it. A song can't be deleted w
 | | |
 |---|---|
 | 1 to 2 | Adds `preview_route`, the small route shown in lists. Older journeys get theirs when first listed |
+| 2 to 3 | Adds `travel_type` and the table `weather_samples`. Both are unknown for older journeys |
 
 To change the schema: change the entity, raise the version in `RoutuneDatabase`, write a migration in `Migrations.kt` and register it, build once to export the new schema, and add a case to `MigrationTest`. Never use a destructive migration. The phone holds the only copy.

@@ -57,13 +57,17 @@ The application ID `com.routune.app` can never change once the app is published.
 
 - Declare the `location` foreground service and precise location in Play Console, and explain notification access. Google reviews all three.
 - Add a privacy policy. [Privacy](PRIVACY.md) has the facts for it.
+- Check the weather service. Open-Meteo is free for non-commercial use only, up to 10,000 requests a day in all. An app with ads, purchases or many users needs its paid plan.
 - Check Spotify's terms again. [Integrations](INTEGRATIONS.md#spotifys-terms) lists the open points.
 
 ## Releasing a version
 
 1. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`. A phone refuses an update whose code isn't higher or equal.
 2. Describe it in `CHANGELOG.md`.
-3. Run the tests, then `./gradlew :app:assembleRelease`, and sign with **the same key as before**. Another key can't update the installed app, and removing the app deletes its journeys.
-4. Commit, then `git tag -a v1.2.3 -m "Routune 1.2.3"` and `git push --follow-tags`.
+3. Work on a branch named after the version: `git switch -c version/1.2.3 main`. Run the tests, then `./gradlew :app:assembleRelease`, and sign with **the same key as before**. Another key can't update the installed app, and removing the app deletes its journeys.
+4. Commit and push the version's branch, bring `main` up to it with `git switch main && git merge --ff-only version/1.2.3`, and push `main`.
+5. Tag it: `git tag -a v1.2.3 -m "Routune 1.2.3"` and `git push --follow-tags`.
+
+Every version keeps its branch: `version/1.0.0`, `version/1.1.0` and so on. A fix to an old version goes on that version's branch. `main` is always the newest version.
 
 A release holds code for phones only. To run it on an emulator on a PC, add `-Proutune.emulator=true`.

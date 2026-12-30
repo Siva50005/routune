@@ -74,7 +74,17 @@ These are readings of the [terms](https://developer.spotify.com/terms) and [poli
 
 The two styles in `app/src/main/assets/map` are generated from OSM Liberty. Edit the script and not the files. The credit on the map is a licence condition and must stay visible.
 
-The shared picture has no map tiles. It uses the drawn route.
+The shared picture has no map tiles. It uses the drawn route. The shared video has one still map behind it, made by MapLibre's `MapSnapshotter`, with the same credit.
+
+## Weather
+
+[Open-Meteo](https://open-meteo.com/en/docs), without a key or an account, and only when the user turned it on. `JourneyWeather` decides whether and what to ask, and `OpenMeteoWeather` asks: the forecast address for journeys of the last 60 days, and the archive for older ones.
+
+- **Free for non-commercial use only**, up to 10,000 requests a day in all. Its paid plan is needed for anything else.
+- Its data is licensed CC BY 4.0. A link with the text "Weather data by Open-Meteo.com" must be shown next to it.
+- It answers for the area around a place and for full hours. It isn't a measurement from the phone.
+
+Another service can replace it behind `WeatherSource`.
 
 ## Not yet tried live
 

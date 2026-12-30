@@ -4,7 +4,7 @@
 
 Press Start when you set off. Routune draws your route, notices which songs play in Spotify and YouTube Music, and puts each one on the map where it began. When you arrive, it plays the whole trip back as an animated map with its soundtrack.
 
-Everything stays on the phone. There is no account, no server, no analytics and no advertising.
+Your journeys stay on the phone. There is no account, no server, no analytics and no advertising.
 
 ## What it does
 
@@ -12,7 +12,11 @@ Everything stays on the phone. There is no account, no server, no analytics and 
 - Detects songs from Spotify and YouTube Music through Android's media sessions, or lets you add them by hand
 - Replays the journey: an intro, the route drawing itself, and covers appearing where each song started. The map and the timeline follow each other
 - Keeps a history you can sort, rename, share and delete, with statistics worked out only from what was recorded
-- Makes a picture to share, on the phone, that can hide where you started and ended
+- Colours the route by speed, song or artist
+- Gathers the songs of a route you travel often
+- Makes a picture or a silent video to share, on the phone, that can hide where you started and ended
+- Adds the weather, if you want it to, and remembers whether you went by car, bike, foot or train
+- Saves battery on long trips
 - Survives being closed by Android: nothing is recorded twice, and gaps are shown as gaps
 - Dark and light, with reduced motion and large text
 

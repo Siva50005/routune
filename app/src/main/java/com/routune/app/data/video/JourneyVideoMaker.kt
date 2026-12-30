@@ -37,13 +37,13 @@ class JourneyVideoMaker @Inject constructor(
     /** Null when the phone can't make it. [onProgress] goes from 0 to 1. */
     suspend fun create(details: JourneyDetails, options: ShareOptions, onProgress: (Float) -> Unit): File? = withContext(io) {
         val scenes = VideoScenes(context, artwork, details, options)
-        val map = scenes.frame?.let { streets.take(it) }
+        val ground = scenes.ground(scenes.frame?.let { streets.take(it) })
         val folder = ShareCardMaker.sharedFolder(context).apply { mkdirs() }
         val file = File(folder, "routune-journey.mp4")
         var done = false
         try {
             // Nearly every phone can encode full HD. The few that can't get a smaller video.
-            done = SIZES.any { (width, height) -> encode(scenes, map, file, width, height, onProgress) }
+            done = SIZES.any { (width, height) -> encode(scenes, ground, file, width, height, onProgress) }
         } finally {
             // Also when the user leaves half-way.
             if (!done) file.delete()
@@ -52,7 +52,7 @@ class JourneyVideoMaker @Inject constructor(
     }
 
     private suspend fun encode(
-        scenes: VideoScenes, map: Bitmap?, file: File, width: Int, height: Int, onProgress: (Float) -> Unit,
+        scenes: VideoScenes, ground: Bitmap, file: File, width: Int, height: Int, onProgress: (Float) -> Unit,
     ): Boolean = withContext(io) {
         try {
             FrameEncoder(file, width, height, FPS).use { encoder ->
@@ -62,7 +62,7 @@ class JourneyVideoMaker @Inject constructor(
                 val count = scenes.lengthMs * FPS / 1000
                 for (i in 0 until count) {
                     ensureActive()
-                    scenes.draw(canvas, i * 1000 / FPS, map)
+                    scenes.draw(canvas, i * 1000 / FPS, ground)
                     encoder.add(frame)
                     onProgress((i + 1f) / count)
                 }

@@ -72,7 +72,7 @@ One `:app` module, package `com.routune.app`, in the layout Shiva asked for: `do
 
 ## Data
 
-- Local first. No account, no server, no analytics, no ads. Network use is map tiles (OpenFreeMap, or Google Maps with a key), and Spotify if enabled. Anything more needs Shiva's agreement.
+- Local first. No account, no server, no analytics, no ads. Network use is map tiles (OpenFreeMap, or Google Maps with a key), Spotify if enabled, and Open-Meteo if the user turns the weather on (rounded places and dates only). Anything more needs Shiva's agreement.
 - Every feature except map tiles works offline.
 - The phone holds the only copy. Never use a destructive migration. Commit Room schemas and test every migration.
 - Unknown is `NULL`. Never invent a place, an artist or a time.

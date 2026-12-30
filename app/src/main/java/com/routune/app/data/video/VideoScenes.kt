@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
 import com.routune.app.R
 import com.routune.app.data.artwork.ArtworkStore
@@ -79,37 +80,50 @@ internal class VideoScenes(
         )
     }
 
-    /** Paints the picture for [timeMs] over [streets]. */
-    fun draw(canvas: Canvas, timeMs: Int, streets: Bitmap?) {
-        val intro = 1f - ease((timeMs - (INTRO_MS - FADE_MS)) / FADE_MS.toFloat())
-        val outro = ease((timeMs - INTRO_MS - rideMs) / FADE_MS.toFloat())
-        val ride = gentle((timeMs - INTRO_MS) / (rideMs - ARRIVED_MS).toFloat())
-
+    /** Everything that never changes, painted once, because painting is most of the work of making a video. */
+    fun ground(streets: Bitmap?): Bitmap = createBitmap(SHARE_WIDTH, SHARE_HEIGHT).also { bitmap ->
+        val canvas = Canvas(bitmap)
         if (streets != null) canvas.drawBitmap(streets, 0f, 0f, null) else painter.grid(canvas, WHOLE)
         canvas.drawRect(WHOLE, shade)
-        if (timeMs >= INTRO_MS - FADE_MS) drawRide(canvas, timeMs, ride, visible = (1f - intro) * (1f - outro))
         if (streets != null) {
             val credit = context.getString(R.string.map_credit)
             canvas.drawText(credit, MARGIN, CREDIT_Y, painter.text(20f, 500, 0xCCB4B7CE.toInt()))
         }
+    }
+
+    /** Paints the picture for [timeMs] over the [ground]. */
+    fun draw(canvas: Canvas, timeMs: Int, ground: Bitmap) {
+        val intro = 1f - ease((timeMs - (INTRO_MS - FADE_MS)) / FADE_MS.toFloat())
+        val outro = ease((timeMs - INTRO_MS - rideMs) / FADE_MS.toFloat())
+        val ride = gentle((timeMs - INTRO_MS) / (rideMs - ARRIVED_MS).toFloat())
+
+        canvas.drawBitmap(ground, 0f, 0f, null)
+        if (timeMs >= INTRO_MS - FADE_MS) drawRide(canvas, timeMs, ride, visible = (1f - intro) * (1f - outro))
         if (intro > 0f) drawIntro(canvas, timeMs, intro)
         if (outro > 0f) drawOutro(canvas, timeMs - INTRO_MS - rideMs, outro)
     }
 
-    private fun drawIntro(canvas: Canvas, timeMs: Int, visible: Float) = canvas.faded(visible) {
-        drawRect(WHOLE, veil)
-        rising(timeMs, 0) { painter.brand(this, MARGIN, 640f) }
-        rising(timeMs, 1) {
+    private fun drawIntro(canvas: Canvas, timeMs: Int, visible: Float) = with(canvas) {
+        drawVeil(visible)
+        rising(timeMs, 0, 640f, visible) { painter.brand(this, MARGIN, 640f) }
+        rising(timeMs, 1, 780f, visible) {
             val size = largestThatFits(title, 104f, 60f, ROOM)
             painter.line(this, title, MARGIN, 780f, ROOM, painter.text(size, 700, tight = true))
         }
-        rising(timeMs, 2) { painter.line(this, subtitle, MARGIN, 856f, ROOM, painter.text(38f, 400, SharePainter.MUTED)) }
-        rising(timeMs, 3) {
+        rising(timeMs, 2, 856f, visible) { painter.line(this, subtitle, MARGIN, 856f, ROOM, painter.text(38f, 400, SharePainter.MUTED)) }
+        rising(timeMs, 3, 918f, visible) {
             weather?.let { painter.line(this, it, MARGIN, 918f, ROOM, painter.text(38f, 400, SharePainter.MUTED)) }
-            if (details.journey.isDemo) {
+        }
+        if (details.journey.isDemo) {
+            rising(timeMs, 4, 980f, visible) {
                 drawText(context.getString(R.string.demo_badge), MARGIN, 980f, painter.text(30f, 600, SharePainter.WARM))
             }
         }
+    }
+
+    private fun Canvas.drawVeil(visible: Float) {
+        veil.alpha = (visible * 255).roundToInt()
+        drawRect(WHOLE, veil)
     }
 
     private fun drawRide(canvas: Canvas, timeMs: Int, progress: Float, visible: Float) {
@@ -166,7 +180,7 @@ internal class VideoScenes(
         if (index < 0) return
         val play = replay.stops[index].play
         val arrived = ease((at - timeOf(replay.stops[index].progress)) / 320f)
-        canvas.faded(arrived) {
+        canvas.faded(arrived, RectF(0f, 1_300f, SHARE_WIDTH.toFloat(), 1_490f)) {
             translate(0f, (1f - arrived) * 36f)
             val top = 1_310f
             painter.cover(this, play.track, RectF(MARGIN, top, MARGIN + 136f, top + 136f), 24f)
@@ -178,16 +192,16 @@ internal class VideoScenes(
         }
     }
 
-    private fun drawOutro(canvas: Canvas, sinceMs: Int, visible: Float) = canvas.faded(visible) {
-        drawRect(WHOLE, veil)
+    private fun drawOutro(canvas: Canvas, sinceMs: Int, visible: Float) = with(canvas) {
+        drawVeil(visible)
         shareNumbers(context, details).forEachIndexed { i, (value, label) ->
-            rising(sinceMs, i) {
-                val y = 640f + i * 230f
+            val y = 640f + i * 230f
+            rising(sinceMs, i, y, visible) {
                 drawText(value, MARGIN, y, painter.text(118f, 700, tight = true))
                 drawText(label, MARGIN, y + 54f, painter.text(36f, 500, SharePainter.MUTED))
             }
         }
-        rising(sinceMs, 4) {
+        rising(sinceMs, 4, 1_390f, visible) {
             painter.brand(this, MARGIN, 1_390f)
             drawText(context.getString(R.string.tagline), MARGIN, 1_442f, painter.text(32f, 400, SharePainter.MUTED))
         }
@@ -210,17 +224,18 @@ internal class VideoScenes(
         return (largest * room / width).coerceIn(smallest, largest)
     }
 
-    private fun Canvas.rising(timeMs: Int, order: Int, content: Canvas.() -> Unit) {
+    /** Fades and lifts in the text whose first line stands at [y]. */
+    private fun Canvas.rising(timeMs: Int, order: Int, y: Float, visible: Float, content: Canvas.() -> Unit) {
         val shown = ease((timeMs - 120 - order * 160) / 520f)
-        faded(shown) {
+        faded(shown * visible, RectF(0f, y - 130f, SHARE_WIDTH.toFloat(), y + 130f)) {
             translate(0f, (1f - shown) * 44f)
             content()
         }
     }
 
-    private inline fun Canvas.faded(visible: Float, content: Canvas.() -> Unit) {
+    private inline fun Canvas.faded(visible: Float, area: RectF? = null, content: Canvas.() -> Unit) {
         if (visible <= 0f) return
-        val saved = if (visible >= 1f) save() else saveLayerAlpha(null, (visible * 255).roundToInt())
+        val saved = if (visible >= 1f) save() else saveLayerAlpha(area, (visible * 255).roundToInt())
         content()
         restoreToCount(saved)
     }
