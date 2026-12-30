@@ -91,6 +91,7 @@ internal fun DrawnJourneyMap(
     end: GeoPoint?,
     songs: List<MapSong>,
     isSongVisible: (MapSong) -> Boolean,
+    isCompact: Boolean,
     selectedPlayId: String?,
     onSongClick: (String) -> Unit,
 ) {
@@ -257,7 +258,7 @@ internal fun DrawnJourneyMap(
                             ) { onSongClick(song.playId) }
                             .semantics { contentDescription = label },
                     ) {
-                        SongMarker(song, song.track.artworkFile?.let(covers::get), isSelected)
+                        SongMarker(song, song.track.artworkFile?.let(covers::get), isSelected, isCompact)
                     }
                 }
             }

@@ -150,8 +150,8 @@
     <string name="share_preview">Preview of the picture to share</string>
     <string name="share_failed">The picture couldn\'t be made. Free some space and try again.</string>
     <string name="share_hide_ends">Hide start and end</string>
-    <string name="share_hide_ends_text">Leaves out the first and last stretch, so the picture doesn\'t show where you live or work.</string>
-    <string name="share_warning">This picture shows exactly where your journey began and ended.</string>
+    <string name="share_hide_ends_text">Leaves out the first and last stretch, so it doesn\'t show where you live or work.</string>
+    <string name="share_warning">This shows exactly where your journey began and ended.</string>
     <string name="share_no_route">Route hidden</string>
     <string name="provider_spotify">Spotify</string>
     <string name="provider_youtube_music">YouTube Music</string>

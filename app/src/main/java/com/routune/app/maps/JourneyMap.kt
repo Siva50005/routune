@@ -16,8 +16,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,13 +65,19 @@ fun JourneyMap(
     selectedPlayId: String? = null,
     onSongClick: (String) -> Unit = {},
 ) {
+    val currentLines by rememberUpdatedState(lines)
+    val isColoured by remember { derivedStateOf { currentLines().any { it.shade != null } } }
+    // Seen whole, a route can be shorter than its covers are wide, and they would hide the colours.
+    val isCompact = isColoured && focus is MapFocus.Fit
     if (LocalMapKind.current == MapKind.GOOGLE) {
         GoogleJourneyMap(
-            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, selectedPlayId, onSongClick,
+            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, isCompact, selectedPlayId,
+            onSongClick,
         )
     } else {
         DrawnJourneyMap(
-            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, selectedPlayId, onSongClick,
+            lines, focus, modifier, contentPadding, head, start, end, songs, isSongVisible, isCompact, selectedPlayId,
+            onSongClick,
         )
     }
 }
@@ -90,8 +99,28 @@ internal fun rememberCovers(songs: List<MapSong>): Map<String, ImageBitmap> {
 }
 
 @Composable
-internal fun SongMarker(song: MapSong, cover: ImageBitmap?, isSelected: Boolean, modifier: Modifier = Modifier) {
+internal fun SongMarker(
+    song: MapSong,
+    cover: ImageBitmap?,
+    isSelected: Boolean,
+    isCompact: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val palette = LocalPalette.current
+    if (isCompact && !isSelected) {
+        // The padding keeps the small dot easy to tap.
+        Text(
+            song.index.toString(),
+            modifier
+                .padding(10.dp)
+                .background(palette.actionStart, CircleShape)
+                .border(1.5.dp, palette.markerBorder, CircleShape)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            color = Color.White,
+            style = MaterialTheme.typography.labelSmall,
+        )
+        return
+    }
     val size = if (isSelected) 60.dp else 46.dp
     val shape = RoundedCornerShape(if (isSelected) 16.dp else 13.dp)
     Box(modifier.padding(7.dp)) {

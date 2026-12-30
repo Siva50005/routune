@@ -56,6 +56,7 @@ internal fun GoogleJourneyMap(
     end: GeoPoint?,
     songs: List<MapSong>,
     isSongVisible: (MapSong) -> Boolean,
+    isCompact: Boolean,
     selectedPlayId: String?,
     onSongClick: (String) -> Unit,
 ) {
@@ -115,7 +116,7 @@ internal fun GoogleJourneyMap(
                 val cover = song.track.artworkFile?.let(covers::get)
                 if (alpha > 0f) {
                     MarkerComposable(
-                        keys = arrayOf(song, isSelected, cover ?: Unit),
+                        keys = arrayOf(song, isSelected, isCompact, cover ?: Unit),
                         state = rememberUpdatedMarkerState(song.point.latLng()),
                         contentDescription = stringResource(R.string.map_song_marker, song.index, song.track.title),
                         alpha = alpha,
@@ -125,7 +126,7 @@ internal fun GoogleJourneyMap(
                             onSongClick(song.playId)
                             true
                         },
-                    ) { SongMarker(song, cover, isSelected) }
+                    ) { SongMarker(song, cover, isSelected, isCompact) }
                 }
             }
         }
