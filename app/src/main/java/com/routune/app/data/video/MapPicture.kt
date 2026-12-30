@@ -2,6 +2,7 @@ package com.routune.app.data.video
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.ConnectivityManager
 import com.routune.app.data.export.RouteFrame
 import com.routune.app.data.export.SHARE_HEIGHT
 import com.routune.app.data.export.SHARE_WIDTH
@@ -39,7 +40,7 @@ class MapPicture @Inject constructor(
                 // The video shows the credit itself, where the buttons of other apps don't cover it.
                 .withLogo(false)
                 .withAttribution(false)
-            withTimeoutOrNull(TIMEOUT_MS) {
+            withTimeoutOrNull(if (isOnline()) ONLINE_MS else OFFLINE_MS) {
                 suspendCancellableCoroutine { done ->
                     val snapshotter = MapSnapshotter(context, options)
                     snapshotter.start({ done.resume(it.bitmap) }, { done.resume(null) })
@@ -49,9 +50,14 @@ class MapPicture @Inject constructor(
         }
     }
 
+    private fun isOnline() = context.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
+
     private companion object {
         /** Names come out as large as on a phone. */
         const val DENSITY = 3f
-        const val TIMEOUT_MS = 25_000L
+        const val ONLINE_MS = 60_000L
+
+        /** Enough for streets that are still on the phone. The map would go on asking for the others. */
+        const val OFFLINE_MS = 8_000L
     }
 }

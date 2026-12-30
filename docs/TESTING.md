@@ -79,6 +79,22 @@ Not checked: Vulkan on a real phone, and how much data and battery the map uses 
 
 The map needs the network inside the emulator. Behind a proxy: `adb root`, `adb reverse tcp:3128 tcp:<proxy port>`, `adb shell settings put global http_proxy localhost:3128`. Build with `-Proutune.emulator=true`, because the normal APK holds only phone engines.
 
+## What was checked for 1.2.0
+
+On the same Android 14 emulator, with the optimised APK and real map tiles:
+
+- Installed over 1.1.0 with the same key: the database moved from version 2 to 3, and every journey, point and song was kept.
+- A journey started with Bike chosen says "By bike" in its recap. A recap switches between plain, speed and song colours, over real streets.
+- A route travelled twice, once in each direction, is recognised as the same route.
+- A video of a 17 km trip, made and saved to Movies/Routune: H.264, 1080x1920, no sound track. Leaving half-way removes the unfinished file.
+- The first video stood still after two seconds, because OpenGL read memory that had been freed. No unit test can see this, so watch a whole video after any change to `FrameEncoder`.
+
+The emulator needs about five seconds for each frame, so that video was made with a throwaway build at 6 frames per second. The app makes 30.
+
+Checked with unit tests and rendered screens only: the battery saver's timing, the artist colours, and the weather card.
+
+Not checked: how much battery the saver saves, how long a phone takes to make a video, and a real answer from Open-Meteo. From the test machine it only answered that the shared address had used up its day.
+
 ## On a phone
 
 These need a real phone and can't be automated here. Tick them off before a release.
@@ -95,6 +111,11 @@ These need a real phone and can't be automated here. Tick them off before a rele
 - [ ] YouTube Music: the same. Connections shows Working, or Partly working and what is missing
 - [ ] Start a journey with music already playing, and switch players in the middle
 - [ ] Start with music access off, and add a song by hand
+
+**New in 1.2.0**
+- [ ] Make a video, watch it, save it, and share it to Instagram or WhatsApp
+- [ ] Turn weather on. A recap shows it, with the link to Open-Meteo
+- [ ] Record a long trip with the battery saver on, and compare the route and the battery with one without
 
 **With a Maps key**: streets appear in dark and light, covers sit on the route, and the camera follows in the replay.
 
