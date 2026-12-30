@@ -155,9 +155,14 @@ private class GlPainter(surface: Surface, width: Int, height: Int) {
 
         val corners = ByteBuffer.allocateDirect(CORNERS.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         corners.put(CORNERS).position(0)
+        // OpenGL keeps its own copy. It would only borrow the memory otherwise, and that is freed during a long video.
+        val buffer = IntArray(1)
+        GLES20.glGenBuffers(1, buffer, 0)
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0])
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, CORNERS.size * 4, corners, GLES20.GL_STATIC_DRAW)
         val at = GLES20.glGetAttribLocation(program, "at")
         GLES20.glEnableVertexAttribArray(at)
-        GLES20.glVertexAttribPointer(at, 2, GLES20.GL_FLOAT, false, 0, corners)
+        GLES20.glVertexAttribPointer(at, 2, GLES20.GL_FLOAT, false, 0, 0)
 
         val texture = IntArray(1)
         GLES20.glGenTextures(1, texture, 0)
