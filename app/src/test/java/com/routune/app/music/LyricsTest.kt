@@ -19,12 +19,15 @@ import com.routune.app.testing.FakeSettings
 import com.routune.app.testing.FakeTime
 import java.io.IOException
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Test
@@ -285,9 +288,10 @@ class LyricsTest {
         val access = FakeMusicPermission()
         val asked = mutableListOf<LyricsQuery>()
         var answer: LyricsAnswer = found
+        var breaks = false
         var now: NowLyrics? = null
-        private val live = LiveLyrics(
-            MusicSessionManager(setOf(player), time), { asked += it; answer }, this.settings, access,
+        val live = LiveLyrics(
+            MusicSessionManager(setOf(player), time), { asked += it; if (breaks) error("odd answer") else answer }, this.settings, access,
         )
 
         fun watch() = scope.backgroundScope.launch { live.follow().collect { now = it } }.also { scope.runCurrent() }
@@ -321,6 +325,31 @@ class LyricsTest {
         stage.settings.update { it.copy(lyricsEnabled = false) }
         stage.pass(1)
         assertThat(stage.now).isNull()
+    }
+
+    /** The recording screen waits for this first answer. Without it, 1.3.0 stayed blank until a song played. */
+    @Test
+    fun `it answers at once when no music plays yet`() = runTest {
+        val silent = Stage(this)
+        assertThat(withTimeoutOrNull(1_000) { silent.live.follow().map { "answer: $it" }.first() }).isEqualTo("answer: null")
+        val paused = Stage(this)
+        paused.player.play("Lamp", positionMs = 0)
+        paused.player.pause(positionMs = 5_000)
+        assertThat(withTimeoutOrNull(1_000) { paused.live.follow().map { "answer: $it" }.first() }).isEqualTo("answer: null")
+    }
+
+    @Test
+    fun `an answer that breaks the reader only means no lyrics`() = runTest {
+        val stage = Stage(this)
+        stage.watch()
+        stage.breaks = true
+        stage.player.play("Lamp", positionMs = 0)
+        stage.pass(5_000)
+        assertThat(stage.now).isNull()
+        stage.breaks = false
+        stage.player.play("Tide", positionMs = 0)
+        stage.pass(5_000)
+        assertThat(stage.now).isNotNull()
     }
 
     @Test

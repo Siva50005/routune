@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -102,6 +103,7 @@ class ActiveJourneyViewModel @Inject constructor(
             combine(journeys.observeOpenJourney(), route, journeys.observePlays(open.id), ::Recorded)
         }
 
+    /** An extra. The screen must never wait for it. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val lyrics: Flow<NowLyrics?> = journeys.observeOpenJourney()
         .map { it?.status == JourneyStatus.RECORDING }
@@ -122,7 +124,7 @@ class ActiveJourneyViewModel @Inject constructor(
                 endedJourneyId = at.ended,
                 resumeRefused = at.refused,
             )
-        }.combine(lyrics) { state, words -> state.copy(lyrics = words) }
+        }.combine(lyrics.onStart { emit(null) }) { state, words -> state.copy(lyrics = words) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveUiState())
 
     fun now(): Long = time.wallMs()

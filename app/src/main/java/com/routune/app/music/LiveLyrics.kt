@@ -5,6 +5,7 @@ import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.repository.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 
 /** Lyrics, and where in the song the player was at one moment. The rest follows from the clock. */
@@ -48,7 +50,7 @@ class LiveLyrics @Inject constructor(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LyricsQuery, Lyrics?>) = size > REMEMBERED_SONGS
     }
 
-    /** Null while there is nothing to show. */
+    /** Null while there is nothing to show. It says so at once, because players stay silent until music plays. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun follow(): Flow<NowLyrics?> =
         combine(settings.settings, access.granted) { chosen, granted ->
@@ -56,6 +58,7 @@ class LiveLyrics @Inject constructor(
         }
             .distinctUntilChanged()
             .flatMapLatest { if (it.isOn) playing(it.preferred) else flowOf(null) }
+            .onStart { emit(null) }
             .distinctUntilChanged()
 
     private fun playing(preferred: ProviderId?): Flow<NowLyrics?> = channelFlow {
@@ -104,7 +107,7 @@ class LiveLyrics @Inject constructor(
         // Someone skipping through a playlist isn't waiting for lyrics.
         delay(SETTLE_MS)
         repeat(TRIES) {
-            when (val answer = source.find(query)) {
+            when (val answer = ask(query)) {
                 is LyricsAnswer.Found -> return answer.lyrics.also { known[query] = it }
                 LyricsAnswer.None -> {
                     known[query] = null
@@ -114,6 +117,15 @@ class LiveLyrics @Inject constructor(
             }
         }
         return null
+    }
+
+    /** Lyrics are an extra. An answer nobody foresaw means no lyrics, and never a broken recording screen. */
+    private suspend fun ask(query: LyricsQuery): LyricsAnswer = try {
+        source.find(query)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        LyricsAnswer.None
     }
 
     private companion object {

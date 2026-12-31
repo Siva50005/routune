@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): the last number for fixes, the middle one for new features, the first for changes that break something. Each version has a branch such as `version/1.1.0`, and `main` is always the newest. How to make one: [docs/SETUP.md](docs/SETUP.md#releasing-a-version).
 
+## 1.3.1 (2026-12-31)
+
+### Fixed
+- With lyrics turned on, the recording screen stayed blank until a song played. It now opens at once, with or without music.
+
+Installs over every earlier version. The database is unchanged.
+
 ## 1.3.0 (2026-12-31)
 
 ### Added
