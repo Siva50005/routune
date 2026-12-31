@@ -3,6 +3,7 @@ package com.routune.app.presentation
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollAction
@@ -33,6 +34,9 @@ import com.routune.app.domain.model.WeatherSample
 import com.routune.app.domain.usecase.routeHistory
 import com.routune.app.domain.usecase.toLines
 import com.routune.app.location.GpsState
+import com.routune.app.music.LyricLine
+import com.routune.app.music.Lyrics
+import com.routune.app.music.NowLyrics
 import com.routune.app.presentation.activetrip.ActiveActions
 import com.routune.app.presentation.activetrip.ActiveJourneyScreen
 import com.routune.app.presentation.activetrip.ActiveRoute
@@ -49,6 +53,7 @@ import com.routune.app.presentation.home.HomeUiState
 import com.routune.app.presentation.onboarding.OnboardingScreen
 import com.routune.app.presentation.settings.SettingsScreen
 import com.routune.app.presentation.settings.SettingsUiState
+import com.routune.app.presentation.theme.LocalReduceMotion
 import com.routune.app.presentation.wrap.Recap
 import com.routune.app.presentation.wrap.RecapActions
 import com.routune.app.presentation.wrap.RecapPhase
@@ -158,6 +163,33 @@ class GalleryTest : ScreenTest() {
         )
     }
     @Test fun active() = capture("active") { Active(JourneyStatus.RECORDING) }
+    @Composable
+    private fun Singing(line: LyricLine, atMs: Long, next: LyricLine? = null, isCalm: Boolean = false) {
+        val plays = details.plays.take(4).mapIndexed { i, it -> if (i == 3) it.copy(endedAtMs = null, isPlaying = true) else it }
+        CompositionLocalProvider(LocalReduceMotion provides isCalm) {
+            ActiveJourneyScreen(
+                ActiveUiState(
+                    isLoading = false, journey = journey(status = JourneyStatus.RECORDING, durationMs = 14 * MINUTE),
+                    route = ActiveRoute(details.points.take(100).toLines(), details.points.first().position, details.points[99].position),
+                    plays = plays, gps = GpsState.GOOD, connections = connections, savesBattery = isCalm,
+                    lyrics = NowLyrics(plays[3].track.id, Lyrics(listOfNotNull(line, next)), atMs, 0, isPlaying = false),
+                ),
+                { T0 + 14 * MINUTE }, ActiveActions(),
+            )
+        }
+    }
+
+    // Made-up words: real lyrics don't belong in this repository.
+    private val shortLine = LyricLine("We count the boats till morning", 1_000, 5_000)
+    private val wideLine = LyricLine("And every window on the far side of the harbour turns its light toward the water", 1_000, 9_000)
+
+    @Test fun lyrics() = capture("lyrics") { Singing(shortLine, 2_600) }
+    @Test fun lyricsLight() = capture("lyrics-light", ThemeMode.LIGHT) { Singing(shortLine, 2_600) }
+    @Test fun lyricsWide() = capture("lyrics-wide") { Singing(wideLine, 4_800) }
+    @Test fun lyricsWaiting() = capture("lyrics-waiting") { Singing(shortLine, 0) }
+    @Test fun lyricsCalm() = capture("lyrics-calm") { Singing(wideLine, 4_800, isCalm = true) }
+    @Test fun lyricsKannada() = capture("lyrics-kannada", ThemeMode.LIGHT) { Singing(LyricLine("ನದಿಯ ದಡದಲ್ಲಿ ಒಂದು ದೀಪ", 1_000, 4_000), 2_000) }
+    @Test fun lyricsUrdu() = capture("lyrics-urdu") { Singing(LyricLine("دریا کے کنارے ایک چراغ", 1_000, 4_000), 2_000) }
     @Test fun activeLight() = capture("active-light", ThemeMode.LIGHT) { Active(JourneyStatus.PAUSED) }
     @Test fun end() {
         show { Active(JourneyStatus.RECORDING) }

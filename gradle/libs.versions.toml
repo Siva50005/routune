@@ -42,6 +42,7 @@ maplibre = "13.9.0"
 # Community
 coil = "3.7.0"
 haze = "2.3.0"
+snakeyamlEngine = "3.2"
 
 # Spotify. App Remote itself is a downloaded AAR, not a Maven dependency.
 gson = "2.15.0"
@@ -61,6 +62,7 @@ uiautomator = "2.4.1"
 # Put this on the root buildscript classpath to choose the Kotlin version for AGP's built-in Kotlin.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 
+snakeyaml-engine = { module = "org.snakeyaml:snakeyaml-engine", version.ref = "snakeyamlEngine" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }

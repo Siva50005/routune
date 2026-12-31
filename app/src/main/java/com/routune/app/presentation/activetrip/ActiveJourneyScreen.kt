@@ -2,13 +2,16 @@ package com.routune.app.presentation.activetrip
 
 import android.content.ActivityNotFoundException
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -75,6 +78,7 @@ import com.routune.app.music.spotify.LiveTrack
 import com.routune.app.presentation.components.AlbumArt
 import com.routune.app.presentation.components.ConfirmSheet
 import com.routune.app.presentation.components.EmptyState
+import com.routune.app.presentation.components.LyricsLine
 import com.routune.app.presentation.components.PrimaryButton
 import com.routune.app.presentation.components.ProviderLabel
 import com.routune.app.presentation.components.RoundIconButton
@@ -115,6 +119,7 @@ fun ActiveJourneyRoute(
     ActiveJourneyScreen(
         state = state,
         now = viewModel::now,
+        elapsed = viewModel::elapsed,
         actions = ActiveActions(
             back = onBack,
             pause = viewModel::pause,
@@ -155,7 +160,13 @@ class ActiveActions(
 private enum class ActiveSheet { END, ADD_SONG, SONGS }
 
 @Composable
-fun ActiveJourneyScreen(state: ActiveUiState, now: () -> Long, actions: ActiveActions, modifier: Modifier = Modifier) {
+fun ActiveJourneyScreen(
+    state: ActiveUiState,
+    now: () -> Long,
+    actions: ActiveActions,
+    modifier: Modifier = Modifier,
+    elapsed: () -> Long = { 0 },
+) {
     val journey = state.journey ?: return
     var sheet by rememberSaveable { mutableStateOf<ActiveSheet?>(null) }
     var panelHeight by remember { mutableIntStateOf(0) }
@@ -214,7 +225,7 @@ fun ActiveJourneyScreen(state: ActiveUiState, now: () -> Long, actions: ActiveAc
         ) {
             Column(Modifier.padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.l)) {
                 LiveNumbers(state, now) { sheet = ActiveSheet.SONGS }
-                NowPlaying(state, actions)
+                NowPlaying(state, actions, elapsed)
                 Controls(
                     isRecording = isRecording,
                     isEnding = state.isEnding,
@@ -350,10 +361,14 @@ private fun LiveNumbers(state: ActiveUiState, now: () -> Long, onSongs: () -> Un
 }
 
 @Composable
-private fun NowPlaying(state: ActiveUiState, actions: ActiveActions) {
+private fun NowPlaying(state: ActiveUiState, actions: ActiveActions, elapsed: () -> Long) {
     val current = state.current
     val live = state.liveOnly
-    Box(
+    val lyrics = state.lyrics?.takeIf { it.trackId == current?.track?.id }
+    // Kept while the line folds away.
+    var lastLyrics by remember { mutableStateOf(lyrics) }
+    if (lyrics != null) lastLyrics = lyrics
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
@@ -372,6 +387,9 @@ private fun NowPlaying(state: ActiveUiState, actions: ActiveActions) {
                 // The song that is fading out. Its details are already gone.
                 else -> Spacer(Modifier.height(56.dp))
             }
+        }
+        AnimatedVisibility(lyrics != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
+            lastLyrics?.let { LyricsLine(it, elapsed, Modifier.padding(top = Space.s), isCalm = state.savesBattery) }
         }
     }
 }

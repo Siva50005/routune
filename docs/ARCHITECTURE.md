@@ -29,9 +29,9 @@ flowchart LR
 | Package | What is in it |
 |---|---|
 | `domain` | Models, repository interfaces, and the rules: distance, placing songs, statistics, replay, the journey's life. Plain Kotlin |
-| `data` | Room, DataStore, covers, the share picture and video, weather, export |
+| `data` | Room, DataStore, covers, the share picture and video, weather, lyrics, export |
 | `location` | GPS source, filter, route recorder, tracker and service |
-| `music` | Players, choosing between them, song changes, play recorder. `music/spotify` is the optional SDK |
+| `music` | Players, choosing between them, song changes, play recorder, live lyrics. `music/spotify` is the optional SDK |
 | `maps` | One map interface over OpenStreetMap or Google Maps |
 | `notifications`, `di` | The recording notification, Hilt modules |
 | `presentation` | Theme, shared components, navigation, one package per feature |

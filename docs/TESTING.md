@@ -18,6 +18,7 @@ Tests run on the computer, without a phone. Database and screen tests use Robole
 | Route colours | `RouteColoursTest` |
 | Recognising a route travelled before | `SameRouteTest` |
 | Weather: what is asked, reading the answers, asking once | `WeatherTest` |
+| Lyrics: reading both formats, finding the right song, what is asked and when, following the player | `LyricsTest` |
 | Migrations | `MigrationTest` |
 | Repositories, deleting, export, share picture | `RoomJourneyRepositoryTest`, `SettingsRepositoryTest` |
 | Screens | `ScreensTest` |

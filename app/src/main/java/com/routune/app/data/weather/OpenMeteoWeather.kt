@@ -1,5 +1,6 @@
 package com.routune.app.data.weather
 
+import com.routune.app.data.net.HttpText
 import com.routune.app.di.IoDispatcher
 import com.routune.app.domain.TimeSource
 import com.routune.app.domain.model.WeatherCondition
@@ -7,8 +8,6 @@ import com.routune.app.domain.model.WeatherSample
 import com.routune.app.domain.usecase.WeatherMoment
 import com.routune.app.domain.usecase.WeatherSource
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -21,32 +20,6 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
-
-/** Fetches one address. Separate from the weather so that tests need no network. */
-fun interface HttpText {
-    /** @throws IOException when there is no answer, or an answer that says no. */
-    fun get(url: String): String
-}
-
-class PlainHttpText @Inject constructor() : HttpText {
-    override fun get(url: String): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            // Android's own name for itself would give away the phone's model.
-            connection.setRequestProperty("User-Agent", "Routune")
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode}")
-            return connection.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    private companion object {
-        const val TIMEOUT_MS = 15_000
-    }
-}
 
 /**
  * Weather from Open-Meteo.com, which needs no key or account. It is free for non-commercial use, and its licence

@@ -197,6 +197,16 @@ fun SettingsScreen(
             }
         }
         item {
+            Group(R.string.settings_lyrics) {
+                SwitchRow(
+                    stringResource(R.string.lyrics_switch), stringResource(R.string.lyrics_switch_text),
+                    settings.lyricsEnabled, { isOn -> onChange { it.copy(lyricsEnabled = isOn) } },
+                    Modifier.padding(horizontal = Space.edge),
+                )
+                Note(stringResource(R.string.lyrics_note))
+            }
+        }
+        item {
             Group(R.string.settings_weather) {
                 SwitchRow(
                     stringResource(R.string.weather_switch), stringResource(R.string.weather_switch_text),

@@ -22,6 +22,8 @@ data class UserSettings(
     val routeColour: RouteColour = RouteColour.PLAIN,
     /** Off until the user turns it on, because it sends a rough position to a weather service. */
     val weatherEnabled: Boolean = false,
+    /** Off until the user turns it on, because it sends the title, artist, album and length of songs to LRCLIB. */
+    val lyricsEnabled: Boolean = false,
     val musicMode: MusicMode = MusicMode.AUTOMATIC,
     /** Wins when two players are playing at once. */
     val preferredProvider: ProviderId? = null,

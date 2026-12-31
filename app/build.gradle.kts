@@ -16,8 +16,8 @@ android {
         applicationId = "com.routune.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
         // The Secrets plugin does not fill unit-test manifests, so give them a dummy value.
         manifestPlaceholders["MAPS_API_KEY"] = "DEFAULT_API_KEY"
         ndk {
@@ -90,6 +90,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    implementation(libs.snakeyaml.engine)
 
     // Official Spotify App Remote SDK. Not on Maven; see docs/INTEGRATIONS.md for origin and checksum.
     implementation(files("libs/spotify-app-remote-release-0.8.0.aar"))

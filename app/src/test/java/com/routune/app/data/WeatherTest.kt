@@ -2,7 +2,7 @@ package com.routune.app.data
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import com.routune.app.data.weather.HttpText
+import com.routune.app.data.net.HttpText
 import com.routune.app.data.weather.OpenMeteoWeather
 import com.routune.app.domain.model.GeoPoint
 import com.routune.app.domain.model.WeatherCondition

@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org): the last number for fixes, the middle one for new features, the first for changes that break something. Each version has a branch such as `version/1.1.0`, and `main` is always the newest. How to make one: [docs/SETUP.md](docs/SETUP.md#releasing-a-version).
 
+## 1.3.0 (2026-12-31)
+
+### Added
+- **Live lyrics** under the song on the recording screen. Each line glides in, and colour flows across it with the voice. Some songs have the time of every word; for others the flow within a line is an estimate. With battery saver or reduced motion, lines only fade.
+- Lyrics are off until you turn them on in Settings, because the title, artist, album and length of each song are then sent to LRCLIB.net. They are never saved, shared or exported.
+
+Installs over every earlier version. The database is unchanged.
+
 ## 1.2.0 (2026-12-30)
 
 ### Added

@@ -31,6 +31,7 @@ class SettingsRepositoryTest {
             it.copy(
                 batterySaver = BatterySaver.AUTO, travelType = TravelType.TRAIN, routeColour = RouteColour.SPEED,
                 weatherEnabled = true,
+                lyricsEnabled = true,
             )
         }
         val saved = repository.settings.first()
@@ -41,6 +42,7 @@ class SettingsRepositoryTest {
         assertThat(saved.travelType).isEqualTo(TravelType.TRAIN)
         assertThat(saved.routeColour).isEqualTo(RouteColour.SPEED)
         assertThat(saved.weatherEnabled).isTrue()
+        assertThat(saved.lyricsEnabled).isTrue()
         assertThat(saved.samplingIntervalS).isIn(UserSettings.INTERVAL_RANGE_S)
 
         repository.update { it.copy(preferredProvider = null, travelType = null) }

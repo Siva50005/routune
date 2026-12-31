@@ -7,6 +7,7 @@ import com.routune.app.di.ApplicationScope
 import com.routune.app.domain.TimeSource
 import com.routune.app.domain.model.GeoPoint
 import com.routune.app.domain.model.Journey
+import com.routune.app.domain.model.JourneyStatus
 import com.routune.app.domain.model.PlaybackEvent
 import com.routune.app.domain.model.ProviderId
 import com.routune.app.domain.model.RoutePoint
@@ -17,6 +18,8 @@ import com.routune.app.domain.usecase.simplify
 import com.routune.app.domain.usecase.toLines
 import com.routune.app.location.GpsState
 import com.routune.app.location.JourneyTracker
+import com.routune.app.music.LiveLyrics
+import com.routune.app.music.NowLyrics
 import com.routune.app.music.PlayerApps
 import com.routune.app.music.PlayerControls
 import com.routune.app.music.SpotifyMusicProvider
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -58,6 +62,8 @@ data class ActiveUiState(
     val isEnding: Boolean = false,
     val endedJourneyId: String? = null,
     val resumeRefused: Boolean = false,
+    /** Null when lyrics are off or unknown. They may belong to the song before or after [current] for a moment. */
+    val lyrics: NowLyrics? = null,
 ) {
     /** The song still going, or paused in its player. */
     val current: PlaybackEvent? get() = plays.lastOrNull { it.endedAtMs == null }
@@ -79,6 +85,7 @@ class ActiveJourneyViewModel @Inject constructor(
     private val youTubeMusic: YouTubeMusicProvider,
     private val apps: PlayerApps,
     private val time: TimeSource,
+    liveLyrics: LiveLyrics,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
     private data class Progress(val isEnding: Boolean = false, val ended: String? = null, val refused: Boolean = false)
@@ -95,6 +102,12 @@ class ActiveJourneyViewModel @Inject constructor(
             combine(journeys.observeOpenJourney(), route, journeys.observePlays(open.id), ::Recorded)
         }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val lyrics: Flow<NowLyrics?> = journeys.observeOpenJourney()
+        .map { it?.status == JourneyStatus.RECORDING }
+        .distinctUntilChanged()
+        .flatMapLatest { isRecording -> if (isRecording) liveLyrics.follow() else flowOf(null) }
+
     val uiState: StateFlow<ActiveUiState> =
         combine(recorded, tracker.gps, tracker.savesBattery, connections.connections, progress) { saved, gps, saves, connected, at ->
             ActiveUiState(
@@ -109,9 +122,11 @@ class ActiveJourneyViewModel @Inject constructor(
                 endedJourneyId = at.ended,
                 resumeRefused = at.refused,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveUiState())
+        }.combine(lyrics) { state, words -> state.copy(lyrics = words) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ActiveUiState())
 
     fun now(): Long = time.wallMs()
+    fun elapsed(): Long = time.elapsedMs()
 
     fun refresh() {
         connections.refresh()

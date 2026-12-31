@@ -16,6 +16,7 @@ Your journeys stay on the phone. There is no account, no server, no analytics an
 - Gathers the songs of a route you travel often
 - Makes a picture or a silent video to share, on the phone, that can hide where you started and ended
 - Adds the weather, if you want it to, and remembers whether you went by car, bike, foot or train
+- Shows the line being sung while you record, if you turn lyrics on
 - Saves battery on long trips
 - Survives being closed by Android: nothing is recorded twice, and gaps are shown as gaps
 - Dark and light, with reduced motion and large text

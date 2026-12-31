@@ -45,6 +45,7 @@ class DataStoreSettingsRepository @Inject constructor(
             preferences[TRAVEL_TYPE] = new.travelType?.name.orEmpty()
             preferences[ROUTE_COLOUR] = new.routeColour.name
             preferences[WEATHER] = new.weatherEnabled
+            preferences[LYRICS] = new.lyricsEnabled
             preferences[MUSIC_MODE] = new.musicMode.name
             preferences[PREFERRED_PROVIDER] = new.preferredProvider?.name.orEmpty()
             preferences[SPOTIFY_LIVE] = new.spotifyLiveEnabled
@@ -69,6 +70,7 @@ class DataStoreSettingsRepository @Inject constructor(
             travelType = enumOrNull<TravelType>(this[TRAVEL_TYPE]),
             routeColour = enumOrNull<RouteColour>(this[ROUTE_COLOUR]) ?: defaults.routeColour,
             weatherEnabled = this[WEATHER] ?: defaults.weatherEnabled,
+            lyricsEnabled = this[LYRICS] ?: defaults.lyricsEnabled,
             musicMode = enumOrNull<MusicMode>(this[MUSIC_MODE]) ?: defaults.musicMode,
             preferredProvider = enumOrNull<ProviderId>(this[PREFERRED_PROVIDER]),
             spotifyLiveEnabled = this[SPOTIFY_LIVE] ?: defaults.spotifyLiveEnabled,
@@ -90,6 +92,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val TRAVEL_TYPE = stringPreferencesKey("travel_type")
         val ROUTE_COLOUR = stringPreferencesKey("route_colour")
         val WEATHER = booleanPreferencesKey("weather")
+        val LYRICS = booleanPreferencesKey("lyrics")
         val MUSIC_MODE = stringPreferencesKey("music_mode")
         val PREFERRED_PROVIDER = stringPreferencesKey("preferred_provider")
         val SPOTIFY_LIVE = booleanPreferencesKey("spotify_live")

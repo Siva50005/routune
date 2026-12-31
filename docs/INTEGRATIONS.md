@@ -86,6 +86,16 @@ The shared picture has no map tiles. It uses the drawn route. The shared video h
 
 Another service can replace it behind `WeatherSource`.
 
+## Lyrics
+
+[LRCLIB](https://lrclib.net/docs), a free service that people fill together, without a key or an account, and only when the user turned it on. `LiveLyrics` follows the player and decides when to ask, `LrcLib` asks and picks the right recording, and `LyricsLine` draws.
+
+- The song and its position come from Android's media sessions. Nothing from Spotify's SDK is used, because Spotify's policy names lyrics as something its content may not be combined with. Check that policy before a public release.
+- **LRCLIB's documentation doesn't mention rights to the lyrics.** They belong to their writers and publishers. For personal use this is a small risk. Publishing the app needs a licensed source, which can replace it behind `LyricsSource`.
+- Lyrics are never stored, shared, exported or put in a picture or video. Tests use made-up words.
+- `/api/get` asks for the exact song. If that fails, `/api/search` is used, and a result counts only with the same title, a shared artist and a length within two seconds.
+- `lyricsfile` is YAML and holds the time of each word for some songs. Otherwise `syncedLyrics` gives the time of each line, and the flow within a line is an estimate.
+
 ## Not yet tried live
 
 These parts are written against the official documentation and tested with stand-ins. No account, key or phone was available to try them for real:

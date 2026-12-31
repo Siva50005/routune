@@ -58,6 +58,7 @@ The application ID `com.routune.app` can never change once the app is published.
 - Declare the `location` foreground service and precise location in Play Console, and explain notification access. Google reviews all three.
 - Add a privacy policy. [Privacy](PRIVACY.md) has the facts for it.
 - Check the weather service. Open-Meteo is free for non-commercial use only, up to 10,000 requests a day in all. An app with ads, purchases or many users needs its paid plan.
+- Replace the lyrics service with a licensed one, or leave lyrics out. LRCLIB's documentation gives no rights to the lyrics it holds.
 - Check Spotify's terms again. [Integrations](INTEGRATIONS.md#spotifys-terms) lists the open points.
 
 ## Releasing a version
