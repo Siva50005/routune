@@ -108,7 +108,7 @@ On the same Android 14 emulator, with the optimised APK and the real lyrics serv
 - The emulator showed no picture this time, so its screens were read as text. How the line looks was checked in the `GalleryTest.lyrics*` pictures, and its movement hasn't been seen on a screen yet.
 - To know what the app contacts, point the emulator's proxy at a small logger of host names.
 
-Not tried: a real phone, and real players with lyrics on.
+1.3.0 was then used on a real phone and stayed blank after starting a journey with lyrics on: the screen waited for the lyrics, which waited for a player. The checks above missed it because music was always playing first. In 1.3.1, on the emulator with lyrics on, the recording screen opens in full with no player running, and lyrics follow once a song plays. **Always try a new feature once without music.**
 
 ## On a phone
 
@@ -128,6 +128,7 @@ These need a real phone and can't be automated here. Tick them off before a rele
 - [ ] Start with music access off, and add a song by hand
 
 **New in 1.3.0**
+- [ ] With lyrics on and no music playing, start a journey. The recording screen opens at once
 - [ ] Turn lyrics on, start a journey and play songs in both players. The line matches the voice
 - [ ] Pause, skip and jump within a song. The lyrics follow
 - [ ] Compare the battery use of an hour with the recording screen open, with and without lyrics
