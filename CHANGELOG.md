@@ -6,7 +6,8 @@ Versions follow [Semantic Versioning](https://semver.org): the last number for f
 
 ### Added
 - **Live lyrics** under the song on the recording screen. Each line glides in, and colour flows across it with the voice. Some songs have the time of every word; for others the flow within a line is an estimate. With battery saver or reduced motion, lines only fade.
-- Lyrics are off until you turn them on in Settings, because the title, artist, album and length of each song are then sent to LRCLIB.net. They are never saved, shared or exported.
+- Lyrics come from two open services. Songs are also found when an artist is spelled differently or only the film is the same, which is common for Tamil, Telugu, Malayalam and Hindi songs.
+- Lyrics are off until you turn them on in Settings, because the title, artist, album and length of each song are then sent to LRCLIB.net and, for songs it doesn't know or has no word times for, to Unison. They are never saved, shared or exported.
 
 Installs over every earlier version. The database is unchanged.
 

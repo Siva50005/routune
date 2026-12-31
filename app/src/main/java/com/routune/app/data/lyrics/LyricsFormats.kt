@@ -3,9 +3,15 @@ package com.routune.app.data.lyrics
 import com.routune.app.music.LyricLine
 import com.routune.app.music.LyricWord
 import com.routune.app.music.Lyrics
+import java.io.StringReader
+import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.math.roundToLong
 import org.snakeyaml.engine.v2.api.Load
 import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.exceptions.YamlEngineException
+import org.w3c.dom.Element
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 
 private class RawLine(val text: String, val startMs: Long, val endMs: Long?, val words: List<LyricWord>)
 
@@ -44,6 +50,68 @@ private fun words(items: List<*>, lineStart: Long, lineEnd: Long?): List<LyricWo
 
 private fun Map<*, *>.ms(key: String): Long? = (this[key] as? Number)?.toLong()?.takeIf { it >= 0 }
 
+/**
+ * TTML, an XML format with the time of each word. Null when it holds no timed lines. Only the main voice is read: a
+ * second one, a translation or a transcription at the same time would not fit in one line.
+ */
+internal fun readTtml(text: String): Lyrics? {
+    // Lyrics never need one, and it can make a small file fill the memory.
+    if ("<!DOCTYPE" in text) return null
+    val document = try {
+        DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }.newDocumentBuilder()
+            .apply { setErrorHandler(null) }.parse(InputSource(StringReader(text)))
+    } catch (e: SAXException) {
+        return null
+    }
+    val body = document.getElementsByTagNameNS("*", "body").item(0) as? Element ?: return null
+    val lines = body.getElementsByTagNameNS("*", "p")
+    return tidy(
+        (0 until lines.length).mapNotNull { i ->
+            val line = lines.item(i) as Element
+            val start = line.time("begin") ?: return@mapNotNull null
+            val end = line.time("end")
+            val words = mutableListOf<LyricWord>()
+            var whole = ""
+            var isTimed = true
+            line.children().forEach { part ->
+                val from = (part as? Element)?.time("begin")
+                when {
+                    part is Element && part.role().startsWith("x-") -> Unit
+                    from != null -> {
+                        val word = part.textContent.replace(spaces, " ")
+                        words += LyricWord(word, from, maxOf(from, part.time("end") ?: (from + LAST_WORD_MS)))
+                        whole += word
+                    }
+                    else -> {
+                        val rest = part.textContent.replace(spaces, " ")
+                        val last = words.lastOrNull()
+                        if (last != null) {
+                            words[words.lastIndex] = last.copy(text = last.text + rest)
+                            whole += rest
+                        } else if (rest.isNotBlank()) {
+                            isTimed = false
+                            whole += rest
+                        }
+                    }
+                }
+            }
+            val isInOrder = words.zipWithNext().all { (a, b) -> a.startMs <= b.startMs }
+            RawLine(whole, start, end, if (isTimed && isInOrder) words else emptyList())
+        },
+    )
+}
+
+private fun Element.children() = (0 until childNodes.length).map(childNodes::item)
+
+private fun Element.role(): String = getAttributeNS("http://www.w3.org/ns/ttml#metadata", "role")
+
+/** "3:21.573", "1:02:03.5", "8.835" or "8.835s". */
+private fun Element.time(name: String): Long? {
+    val parts = getAttribute(name).removeSuffix("s").split(":").map { it.toDoubleOrNull()?.takeIf { part -> part >= 0 } ?: return null }
+    return (parts.fold(0.0) { sum, part -> sum * 60 + part } * 1_000).roundToLong()
+}
+
+private val spaces = Regex("""\s+""")
 private val stamp = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
 private val wordStamp = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
 

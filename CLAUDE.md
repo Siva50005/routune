@@ -72,7 +72,7 @@ One `:app` module, package `com.routune.app`, in the layout Shiva asked for: `do
 
 ## Data
 
-- Local first. No account, no server, no analytics, no ads. Network use is map tiles (OpenFreeMap, or Google Maps with a key), Spotify if enabled, Open-Meteo if the user turns the weather on (rounded places and dates only), and LRCLIB if the user turns lyrics on (title, artist, album and length only; lyrics are never stored, shared or committed). Anything more needs Shiva's agreement.
+- Local first. No account, no server, no analytics, no ads. Network use is map tiles (OpenFreeMap, or Google Maps with a key), Spotify if enabled, Open-Meteo if the user turns the weather on (rounded places and dates only), and LRCLIB and Unison if the user turns lyrics on (title, artist, album and length only; lyrics are never stored, shared or committed; Unison's must show its credit links). Anything more needs Shiva's agreement.
 - Every feature except map tiles, weather and lyrics works offline.
 - The phone holds the only copy. Never use a destructive migration. Commit Room schemas and test every migration.
 - Unknown is `NULL`. Never invent a place, an artist or a time.

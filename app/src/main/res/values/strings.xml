@@ -253,8 +253,8 @@
     <string name="settings_about">About</string>
     <string name="about_title">About Routune</string>
     <string name="version">Version %1$s</string>
-    <string name="about_text">Routune has no account, no server, no adverts and no analytics. Your journeys live in this app\'s private storage and leave the phone only when you share or export them. If you turn on the weather, rough places and dates are sent to Open-Meteo.com. If you turn on lyrics, song details are sent to LRCLIB.net.</string>
-    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Map: © OpenStreetMap contributors (ODbL), OpenMapTiles (CC BY 4.0), tiles by OpenFreeMap, style based on OSM Liberty (BSD, CC BY), drawn by MapLibre (BSD). Weather: Open-Meteo.com (CC BY 4.0). Lyrics: LRCLIB.net, read with SnakeYAML Engine (Apache License 2.0). Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
+    <string name="about_text">Routune has no account, no server, no adverts and no analytics. Your journeys live in this app\'s private storage and leave the phone only when you share or export them. If you turn on the weather, rough places and dates are sent to Open-Meteo.com. If you turn on lyrics, song details are sent to LRCLIB.net and Unison.</string>
+    <string name="about_licences">Typeface: Inter, SIL Open Font License 1.1. Icons: Material Symbols by Google, Apache License 2.0. Map: © OpenStreetMap contributors (ODbL), OpenMapTiles (CC BY 4.0), tiles by OpenFreeMap, style based on OSM Liberty (BSD, CC BY), drawn by MapLibre (BSD). Weather: Open-Meteo.com (CC BY 4.0). Lyrics: LRCLIB.net and Unison (unison.betterlyrics.org), read with SnakeYAML Engine (Apache License 2.0). Spotify is a trademark of Spotify AB. YouTube Music and Google Maps are trademarks of Google LLC. Routune is not affiliated with either company.</string>
     <string name="export_file">routune-journeys.zip</string>
     <string name="export_warning">The file holds the exact places and times of your journeys, and it isn\'t encrypted. Save it somewhere only you can reach.</string>
     <string name="export_choose">Choose where to save</string>
@@ -319,7 +319,9 @@
     <string name="settings_battery_note">Checks your position about every 15 seconds, so the line follows bends less closely. Long trips turns it on once a journey has recorded for an hour. Songs are detected as usual.</string>
     <string name="settings_lyrics">Lyrics</string>
     <string name="lyrics_switch">Show the lyrics while recording</string>
-    <string name="lyrics_switch_text">Asks LRCLIB.net, a free and open lyrics service. It gets the title, artist, album and length of each song you play, and never where you are.</string>
+    <string name="lyrics_switch_text">Asks LRCLIB.net first, then Unison, two free lyrics services filled by their users. They get the title, artist, album and length of each song you play, and never where you are.</string>
+    <string name="lyrics_from_unison">Lyrics from Unison</string>
+    <string name="lyrics_sent_by">submitted by</string>
     <string name="lyrics_note">Not every song has them. Lyrics are shown once and never saved, shared or exported. If you\'re driving, keep your eyes on the road.</string>
     <string name="settings_weather">Weather</string>
     <string name="weather_switch">Add the weather to journeys</string>

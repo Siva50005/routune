@@ -11,7 +11,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import com.routune.app.data.database.JourneyDao
 import com.routune.app.data.database.MusicDao
 import com.routune.app.data.database.RoutuneDatabase
-import com.routune.app.data.lyrics.LrcLib
+import com.routune.app.data.lyrics.LyricsServices
 import com.routune.app.data.net.HttpText
 import com.routune.app.data.net.PlainHttpText
 import com.routune.app.data.preferences.DataStoreSettingsRepository
@@ -65,7 +65,7 @@ abstract class AppModule {
     @Binds abstract fun locations(impl: FusedLocationSource): LocationSource
     @Binds abstract fun musicPermission(impl: MusicAccess): MusicPermission
     @Binds abstract fun weather(impl: OpenMeteoWeather): WeatherSource
-    @Binds abstract fun lyrics(impl: LrcLib): LyricsSource
+    @Binds abstract fun lyrics(impl: LyricsServices): LyricsSource
     @Binds abstract fun http(impl: PlainHttpText): HttpText
     @Binds abstract fun spotifyLive(impl: AppRemoteSpotifyLive): SpotifyLive
 

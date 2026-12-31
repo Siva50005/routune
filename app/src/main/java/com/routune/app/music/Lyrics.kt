@@ -30,7 +30,14 @@ data class LyricLine(val text: String, val startMs: Long, val endMs: Long, val w
 data class LyricWord(val text: String, val startMs: Long, val endMs: Long)
 
 /** The timed words of a song, in order. Kept in memory only: they are not Routune's to store or pass on. */
-data class Lyrics(val lines: List<LyricLine>) {
+data class Lyrics(val lines: List<LyricLine>, val credit: LyricsCredit? = null) {
+    /** Whether colour can follow the voice. Without word times its speed is a guess. */
+    val hasWordTimes: Boolean get() = lines.any { it.words.isNotEmpty() }
+
+    /** Before the first line and after the last one. */
+    fun isOutside(positionMs: Long): Boolean =
+        indexAt(positionMs) == null && (positionMs < lines.first().startMs || positionMs > lines.last().startMs)
+
     /** The line to show, or null before the first one and while only instruments play. */
     fun indexAt(positionMs: Long): Int? {
         val index = lines.indexOfLast { it.startMs <= positionMs + EARLY_MS }
@@ -47,13 +54,16 @@ data class Lyrics(val lines: List<LyricLine>) {
     }
 }
 
+/** Whom to thank for the lyrics, for a service that asks for it. */
+data class LyricsCredit(val songUrl: String, val person: String?, val personUrl: String?)
+
 /** All that is ever sent to find lyrics. Never a place or a time. */
 data class LyricsQuery(val title: String, val artist: String, val album: String?, val durationMs: Long)
 
 sealed interface LyricsAnswer {
     data class Found(val lyrics: Lyrics) : LyricsAnswer
 
-    /** The service has no timed lyrics for this song. Asking again won't help. */
+    /** There are no timed lyrics for this song. Asking again won't help. */
     data object None : LyricsAnswer
 
     /** No connection, or a service that didn't answer. */

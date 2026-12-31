@@ -1,5 +1,6 @@
 package com.routune.app.data.lyrics
 
+import com.routune.app.data.lyrics.SongNames.encoded
 import com.routune.app.data.net.HttpStatusException
 import com.routune.app.data.net.HttpText
 import com.routune.app.di.IoDispatcher
@@ -9,9 +10,6 @@ import com.routune.app.music.LyricsQuery
 import com.routune.app.music.LyricsSource
 import java.io.IOException
 import java.net.HttpURLConnection
-import java.net.URLEncoder
-import java.text.Normalizer
-import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineDispatcher
@@ -24,8 +22,8 @@ import kotlinx.serialization.json.Json
  * Timed lyrics from LRCLIB.net, a free and open service that people fill together. It needs no key or account.
  *
  * It asks for the exact song first. Players and LRCLIB often write artists and film songs differently, so it then
- * searches, and takes only a result with the same title, a shared artist and the same length. No lyrics are better
- * than those of another song.
+ * searches by artist, and after that by title alone. It takes only a result with the same title and length that also
+ * shares an artist or the film. No lyrics are better than those of another song.
  *
  * Some entries hold the words of a different song. When there are several, the one most others agree with wins.
  */
@@ -37,9 +35,7 @@ class LrcLib @Inject constructor(
         try {
             val exact = getOrNull(exactAddress(query))?.let { json.decodeFromString<Record>(it) }
             if (exact?.instrumental == true) return@withContext LyricsAnswer.None
-            val lyrics = exact?.lyrics() ?: getOrNull(searchAddress(query))
-                ?.let { json.decodeFromString<List<Record>>(it) }.orEmpty()
-                .filter { it.fits(query) }.let(::best)?.lyrics()
+            val lyrics = exact?.lyrics() ?: search(searchAddress(query), query) ?: search(titleAddress(query), query)
             if (lyrics == null) LyricsAnswer.None else LyricsAnswer.Found(lyrics)
         } catch (e: IOException) {
             LyricsAnswer.Failed
@@ -47,6 +43,9 @@ class LrcLib @Inject constructor(
             LyricsAnswer.Failed
         }
     }
+
+    private fun search(address: String, query: LyricsQuery): Lyrics? =
+        getOrNull(address)?.let { json.decodeFromString<List<Record>>(it) }.orEmpty().filter { it.fits(query) }.let(::best)?.lyrics()
 
     private fun getOrNull(address: String): String? = try {
         http.get(address)
@@ -58,6 +57,7 @@ class LrcLib @Inject constructor(
     internal class Record(
         val trackName: String? = null,
         val artistName: String? = null,
+        val albumName: String? = null,
         val duration: Double? = null,
         val instrumental: Boolean = false,
         val hasWordSync: Boolean = false,
@@ -70,8 +70,9 @@ class LrcLib @Inject constructor(
 
         fun fits(query: LyricsQuery): Boolean =
             abs(lengthMs - query.durationMs) <= SAME_LENGTH_MS &&
-                plain(simpleTitle(trackName.orEmpty())) == plain(simpleTitle(query.title)) &&
-                artists(artistName.orEmpty()).any { it in artists(query.artist) }
+                SongNames.isSameTitle(trackName.orEmpty(), query.title) &&
+                (SongNames.shareArtist(artistName.orEmpty(), query.artist) ||
+                    SongNames.shareAlbum(query.title, query.album, trackName.orEmpty(), albumName))
     }
 
     internal companion object {
@@ -81,13 +82,6 @@ class LrcLib @Inject constructor(
         private const val SAME_LENGTH_MS = 2_000L
         private const val SAME_START_MS = 1_500L
         private val json = Json { ignoreUnknownKeys = true }
-
-        /** What stores add to a title. "Live" or "Remix" stay: those are other recordings, with other times. */
-        private val additions = Regex(
-            """\s*[(\[](?:from|feat\.?|ft\.?|featuring|with|official|lyric|lyrical|audio|video|full song)\b[^)\]]*[)\]]|\s+-\s+from\s.*$""",
-            RegexOption.IGNORE_CASE,
-        )
-        private val between = Regex("""\s*(?:[,;/&•·|]|\bfeat\.?|\bft\.?|\bfeaturing\b|\band\b|\bx\b)\s*""", RegexOption.IGNORE_CASE)
 
         private fun best(records: List<Record>): Record? {
             val starts = records.mapNotNull { record -> record.syncedLyrics?.let(::readLrc)?.let { record to it.lines.first().startMs } }
@@ -105,22 +99,8 @@ class LrcLib @Inject constructor(
                 "&duration=${(query.durationMs + 500) / 1_000}"
 
         fun searchAddress(query: LyricsQuery): String =
-            "$BASE/search?track_name=${encoded(simpleTitle(query.title))}" +
-                "&artist_name=${encoded(query.artist.split(between).first { it.isNotBlank() }.removeSuffix(TOPIC))}"
+            titleAddress(query) + "&artist_name=${encoded(SongNames.firstArtist(query.artist))}"
 
-        fun simpleTitle(title: String): String = title.replace(additions, "").trim().ifEmpty { title.trim() }
-
-        private fun artists(names: String): Set<String> =
-            names.split(between).map { plain(it.removeSuffix(TOPIC)) }.filter { it.isNotEmpty() }.toSet()
-
-        /** Only letters, vowel signs and digits, without accents on Latin letters. */
-        private fun plain(text: String): String =
-            Normalizer.normalize(text, Normalizer.Form.NFKD).lowercase(Locale.ROOT)
-                .replace(Regex("""[\u0300-\u036f]|[^\p{L}\p{M}\p{N}]"""), "")
-
-        private fun encoded(text: String): String = URLEncoder.encode(text, "UTF-8")
-
-        /** YouTube's name for channels it makes itself. */
-        private const val TOPIC = " - Topic"
+        fun titleAddress(query: LyricsQuery): String = "$BASE/search?track_name=${encoded(SongNames.simpleTitle(query.title))}"
     }
 }

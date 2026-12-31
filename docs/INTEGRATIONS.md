@@ -88,12 +88,17 @@ Another service can replace it behind `WeatherSource`.
 
 ## Lyrics
 
-[LRCLIB](https://lrclib.net/docs), a free service that people fill together, without a key or an account, and only when the user turned it on. `LiveLyrics` follows the player and decides when to ask, `LrcLib` asks and picks the right recording, and `LyricsLine` draws.
+[LRCLIB](https://lrclib.net/docs) and [Unison](https://github.com/better-lyrics/unison), two free services that people fill together, without a key or an account, and only when the user turned lyrics on. `LiveLyrics` follows the player and decides when to ask, `LyricsServices` asks LRCLIB first and Unison only when it can add something, `SongNames` tells whether two spellings are the same song, and `LyricsLine` draws.
+
+In a check of 74 well-known songs on 2026-12-31, LRCLIB's search had timed lyrics for 15 of 15 Hindi, 14 of 16 Tamil, 13 of 15 Telugu, 15 of 16 Malayalam and 12 of 12 English ones. Unison had timed lyrics for 3 Hindi and 9 English ones, the English ones with the time of each word, and none in the other languages.
+
+- **Unison's [terms](https://github.com/better-lyrics/unison/blob/HEAD/LICENSE-DATA.md)** allow projects that aren't sold and open source apps, not companies. The app must show "Lyrics from Unison" with a link to the song, and the name of the person who sent it in with a link to them. `LyricsLine` shows this before the first line and after the last.
+- Other services were left out because they pass on lyrics from private addresses of Apple Music, KuGou, NetEase, Deezer or Musixmatch. Musixmatch's own API costs money.
 
 - The song and its position come from Android's media sessions. Nothing from Spotify's SDK is used, because Spotify's policy names lyrics as something its content may not be combined with. Check that policy before a public release.
 - **LRCLIB's documentation doesn't mention rights to the lyrics.** They belong to their writers and publishers. For personal use this is a small risk. Publishing the app needs a licensed source, which can replace it behind `LyricsSource`.
 - Lyrics are never stored, shared, exported or put in a picture or video. Tests use made-up words.
-- `/api/get` asks for the exact song. If that fails, `/api/search` is used, and a result counts only with the same title, a shared artist and a length within two seconds.
+- `/api/get` asks for the exact song. If that fails, `/api/search` is used, and first with the artist and then with the title alone. A result counts only with the same title, a length within two seconds, and a shared artist or film. Artists may be spelled slightly differently or cut short.
 - `lyricsfile` is YAML and holds the time of each word for some songs. Otherwise `syncedLyrics` gives the time of each line, and the flow within a line is an estimate.
 
 ## Not yet tried live

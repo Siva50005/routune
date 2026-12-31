@@ -36,6 +36,7 @@ import com.routune.app.domain.usecase.toLines
 import com.routune.app.location.GpsState
 import com.routune.app.music.LyricLine
 import com.routune.app.music.Lyrics
+import com.routune.app.music.LyricsCredit
 import com.routune.app.music.NowLyrics
 import com.routune.app.presentation.activetrip.ActiveActions
 import com.routune.app.presentation.activetrip.ActiveJourneyScreen
@@ -164,7 +165,7 @@ class GalleryTest : ScreenTest() {
     }
     @Test fun active() = capture("active") { Active(JourneyStatus.RECORDING) }
     @Composable
-    private fun Singing(line: LyricLine, atMs: Long, next: LyricLine? = null, isCalm: Boolean = false) {
+    private fun Singing(line: LyricLine, atMs: Long, next: LyricLine? = null, isCalm: Boolean = false, credit: LyricsCredit? = null) {
         val plays = details.plays.take(4).mapIndexed { i, it -> if (i == 3) it.copy(endedAtMs = null, isPlaying = true) else it }
         CompositionLocalProvider(LocalReduceMotion provides isCalm) {
             ActiveJourneyScreen(
@@ -172,7 +173,7 @@ class GalleryTest : ScreenTest() {
                     isLoading = false, journey = journey(status = JourneyStatus.RECORDING, durationMs = 14 * MINUTE),
                     route = ActiveRoute(details.points.take(100).toLines(), details.points.first().position, details.points[99].position),
                     plays = plays, gps = GpsState.GOOD, connections = connections, savesBattery = isCalm,
-                    lyrics = NowLyrics(plays[3].track.id, Lyrics(listOfNotNull(line, next)), atMs, 0, isPlaying = false),
+                    lyrics = NowLyrics(plays[3].track.id, Lyrics(listOfNotNull(line, next), credit), atMs, 0, isPlaying = false),
                 ),
                 { T0 + 14 * MINUTE }, ActiveActions(),
             )
@@ -187,6 +188,7 @@ class GalleryTest : ScreenTest() {
     @Test fun lyricsLight() = capture("lyrics-light", ThemeMode.LIGHT) { Singing(shortLine, 2_600) }
     @Test fun lyricsWide() = capture("lyrics-wide") { Singing(wideLine, 4_800) }
     @Test fun lyricsWaiting() = capture("lyrics-waiting") { Singing(shortLine, 0) }
+    @Test fun lyricsCredit() = capture("lyrics-credit") { Singing(shortLine, 0, credit = LyricsCredit("https://example.org/song", "Halden", "https://example.org/person")) }
     @Test fun lyricsCalm() = capture("lyrics-calm") { Singing(wideLine, 4_800, isCalm = true) }
     @Test fun lyricsKannada() = capture("lyrics-kannada", ThemeMode.LIGHT) { Singing(LyricLine("ನದಿಯ ದಡದಲ್ಲಿ ಒಂದು ದೀಪ", 1_000, 4_000), 2_000) }
     @Test fun lyricsUrdu() = capture("lyrics-urdu") { Singing(LyricLine("دریا کے کنارے ایک چراغ", 1_000, 4_000), 2_000) }

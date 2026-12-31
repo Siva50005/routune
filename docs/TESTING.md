@@ -18,7 +18,7 @@ Tests run on the computer, without a phone. Database and screen tests use Robole
 | Route colours | `RouteColoursTest` |
 | Recognising a route travelled before | `SameRouteTest` |
 | Weather: what is asked, reading the answers, asking once | `WeatherTest` |
-| Lyrics: reading both formats, finding the right song, what is asked and when, following the player | `LyricsTest` |
+| Lyrics: reading the three formats, finding the right song in both services, the credit, what is asked and when, following the player | `LyricsTest` |
 | Migrations | `MigrationTest` |
 | Repositories, deleting, export, share picture | `RoomJourneyRepositoryTest`, `SettingsRepositoryTest` |
 | Screens | `ScreensTest` |
@@ -112,6 +112,11 @@ These need a real phone and can't be automated here. Tick them off before a rele
 - [ ] YouTube Music: the same. Connections shows Working, or Partly working and what is missing
 - [ ] Start a journey with music already playing, and switch players in the middle
 - [ ] Start with music access off, and add a song by hand
+
+**New in 1.3.0**
+- [ ] Turn lyrics on, start a journey and play songs in both players. The line matches the voice
+- [ ] Pause, skip and jump within a song. The lyrics follow
+- [ ] Compare the battery use of an hour with the recording screen open, with and without lyrics
 
 **New in 1.2.0**
 - [ ] Make a video, watch it, save it, and share it to Instagram or WhatsApp

@@ -41,16 +41,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import com.routune.app.R
 import com.routune.app.music.LyricLine
+import com.routune.app.music.LyricsCredit
 import com.routune.app.music.NowLyrics
 import com.routune.app.presentation.theme.LocalReduceMotion
 import kotlin.math.floor
@@ -79,6 +88,7 @@ fun LyricsLine(now: NowLyrics, elapsed: () -> Long, modifier: Modifier = Modifie
     // Null while only instruments play. Read here so that the screen changes with the line and not with every frame.
     val index by remember(now.lyrics) { derivedStateOf { now.lyrics.indexAt(position.longValue) } }
     val isWaiting by remember(now.lyrics) { derivedStateOf { now.lyrics.isWaiting(position.longValue) } }
+    val isOutside by remember(now.lyrics) { derivedStateOf { now.lyrics.isOutside(position.longValue) } }
     val height = with(LocalDensity.current) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } + 6.dp
 
     AnimatedContent(
@@ -98,6 +108,7 @@ fun LyricsLine(now: NowLyrics, elapsed: () -> Long, modifier: Modifier = Modifie
         val line = shown?.let(lines::getOrNull)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
             when {
+                line == null && isOutside && now.lyrics.credit != null -> Credit(now.lyrics.credit)
                 line == null -> if (isWaiting) Waiting(isMoving = now.isPlaying && !still)
                 still -> Text(
                     line.text,
@@ -164,6 +175,28 @@ private fun Modifier.fadedSides() = graphicsLayer { compositingStrategy = Compos
     drawRect(
         Brush.horizontalGradient(0f to Color.Transparent, fade to Color.Black, 1f - fade to Color.Black, 1f to Color.Transparent),
         blendMode = BlendMode.DstIn,
+    )
+}
+
+/** Shown before the first line and after the last one. The service's terms ask for both links next to the lyrics. */
+@Composable
+private fun Credit(credit: LyricsCredit) {
+    val underlined = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+    val service = stringResource(R.string.lyrics_from_unison)
+    val by = credit.person?.let { stringResource(R.string.lyrics_sent_by) }
+    Text(
+        buildAnnotatedString {
+            withLink(LinkAnnotation.Url(credit.songUrl, underlined)) { append(service) }
+            if (by != null) {
+                append(" · $by ")
+                val name = credit.person
+                if (credit.personUrl == null) append(name) else withLink(LinkAnnotation.Url(credit.personUrl, underlined)) { append(name) }
+            }
+        },
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
     )
 }
 
