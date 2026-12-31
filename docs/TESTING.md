@@ -96,6 +96,20 @@ Checked with unit tests and rendered screens only: the battery saver's timing, t
 
 Not checked: how much battery the saver saves, how long a phone takes to make a video, and a real answer from Open-Meteo. From the test machine it only answered that the shared address had used up its day.
 
+## What was checked for 1.3.0
+
+On the same Android 14 emulator, with the optimised APK and the real lyrics services:
+
+- Installed over 1.2.0 with the same key: every journey was kept.
+- With lyrics off and a song playing, the app contacted only the map server.
+- With lyrics on, a Tamil, a Malayalam and an English song showed the line that belongs to the position, after playing, pausing, jumping and skipping. LRCLIB spells the artists of the first two differently.
+- With LRCLIB blocked, Unison took over and its credit showed before the first line.
+- After the journey no lyrics were found in the app's files.
+- The emulator showed no picture this time, so its screens were read as text. How the line looks was checked in the `GalleryTest.lyrics*` pictures, and its movement hasn't been seen on a screen yet.
+- To know what the app contacts, point the emulator's proxy at a small logger of host names.
+
+Not tried: a real phone, and real players with lyrics on.
+
 ## On a phone
 
 These need a real phone and can't be automated here. Tick them off before a release.
